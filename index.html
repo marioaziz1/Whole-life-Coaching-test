@@ -1,0 +1,1188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Holistic Coach Development Journey — Professional Assessment Platform</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;0,700;1,300;1,400&family=DM+Sans:wght@300;400;500;600&display=swap');
+
+:root{
+  --gold:#C9A84C;--gold-light:#E8CB7A;--gold-dark:#9B7A2E;--ink:#1A1410;--ink-mid:#3D2E1E;
+  --cream:#F8F3EB;--cream-dark:#EDE4D3;--sage:#5C7A62;--sage-light:#8BAA91;--rust:#C4622A;
+  --slate:#3E5060;--white:#FEFCF8;--shadow:rgba(26,20,16,0.12);--shadow-deep:rgba(26,20,16,0.25);
+  --radius:16px;--radius-sm:8px;--transition:0.35s cubic-bezier(0.4,0,0.2,1)
+}
+[data-theme="dark"]{
+  --ink:#F8F3EB;--ink-mid:#D4C9B8;--cream:#1A1410;--cream-dark:#261E16;--white:#201810;
+  --shadow:rgba(0,0,0,0.3);--shadow-deep:rgba(0,0,0,0.5)
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;font-size:16px}
+body{font-family:'DM Sans',sans-serif;background:var(--cream);color:var(--ink);min-height:100vh;transition:background var(--transition),color var(--transition);overflow-x:hidden}
+#app{display:flex;flex-direction:column;min-height:100vh}
+#topnav{position:fixed;top:0;left:0;right:0;z-index:1000;background:rgba(248,243,235,0.95);backdrop-filter:blur(20px);border-bottom:2px solid rgba(201,168,76,0.15);padding:0 24px;height:68px;display:flex;align-items:center;justify-content:space-between;transition:all var(--transition);box-shadow:0 2px 12px rgba(0,0,0,0.05)}
+[data-theme="dark"] #topnav{background:rgba(26,20,16,0.95)}
+.nav-logo{font-family:'Cormorant Garamond',serif;font-size:1.15rem;font-weight:700;color:var(--gold-dark);letter-spacing:.06em;display:flex;align-items:center;gap:8px}
+.nav-controls{display:flex;align-items:center;gap:8px}
+.nav-btn{background:none;border:1px solid rgba(201,168,76,0.35);border-radius:8px;padding:7px 16px;font-family:'DM Sans',sans-serif;font-size:.8rem;font-weight:500;color:var(--ink);cursor:pointer;transition:all var(--transition)}
+.nav-btn:hover{background:var(--gold);color:#fff;border-color:var(--gold)}
+#progress-container{height:4px;background:var(--cream-dark);position:fixed;top:68px;left:0;right:0;z-index:999}
+#progress-bar{height:100%;background:linear-gradient(90deg,var(--gold-dark),var(--gold),var(--gold-light));width:0%;transition:width .5s cubic-bezier(.4,0,.2,1)}
+.section{display:none;min-height:100vh;padding:100px 24px 60px;animation:fadeSlideUp .6s ease forwards}
+.section.active{display:block}
+@keyframes fadeSlideUp{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:translateY(0)}}
+.container{max-width:900px;margin:0 auto}
+.container-wide{max-width:1200px;margin:0 auto}
+h1{font-family:'Cormorant Garamond',serif;font-size:clamp(2.2rem,5.5vw,3.8rem);font-weight:700;line-height:1.1;color:var(--ink)}
+h2{font-family:'Cormorant Garamond',serif;font-size:clamp(1.6rem,3.5vw,2.4rem);font-weight:600;color:var(--ink);line-height:1.2}
+h3{font-family:'Cormorant Garamond',serif;font-size:1.3rem;font-weight:600;color:var(--ink)}
+h4{font-size:.98rem;font-weight:600;color:var(--ink)}
+p{line-height:1.7;color:var(--ink-mid);font-size:.96rem}
+.label-sm{font-size:.7rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--gold-dark)}
+#section-welcome{background:linear-gradient(135deg,var(--white) 0%,rgba(201,168,76,0.04) 100%);display:none;align-items:center;justify-content:center;text-align:center;position:relative;overflow:hidden}
+#section-welcome.active{display:flex}
+.hero-bg{position:absolute;inset:0;z-index:0;background:radial-gradient(ellipse 85% 65% at 50% -10%,rgba(201,168,76,.15) 0%,transparent 65%),radial-gradient(ellipse 70% 50% at 85% 90%,rgba(92,122,98,.08) 0%,transparent 60%)}
+.hero-content{position:relative;z-index:1;max-width:750px}
+.hero-emblem{width:90px;height:90px;margin:0 auto 32px;background:linear-gradient(135deg,var(--gold-dark) 0%,var(--gold) 50%,var(--gold-light) 100%);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:2.2rem;box-shadow:0 10px 40px rgba(201,168,76,.35);animation:pulse-glow 3.5s ease-in-out infinite}
+@keyframes pulse-glow{0%,100%{box-shadow:0 10px 40px rgba(201,168,76,.35)}50%{box-shadow:0 15px 55px rgba(201,168,76,.5)}}
+.hero-title{margin-bottom:16px;letter-spacing:-.015em}
+.hero-title .line2{display:block;font-style:italic;background:linear-gradient(90deg,var(--gold-dark) 0%,var(--gold) 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.hero-subtitle{font-family:'Cormorant Garamond',serif;font-size:1.25rem;font-style:italic;color:var(--ink-mid);margin-bottom:24px;font-weight:300}
+.hero-desc{max-width:560px;margin:0 auto 48px;font-size:.98rem}
+.pillars{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-bottom:48px}
+.pillar{background:rgba(201,168,76,.08);border:1.5px solid rgba(201,168,76,.25);border-radius:100px;padding:8px 20px;font-size:.82rem;color:var(--ink-mid);display:flex;align-items:center;gap:7px;font-weight:500}
+.btn-primary{display:inline-flex;align-items:center;gap:10px;background:linear-gradient(135deg,var(--gold-dark),var(--gold));color:#fff;border:none;border-radius:100px;padding:18px 44px;font-family:'DM Sans',sans-serif;font-size:1rem;font-weight:700;cursor:pointer;box-shadow:0 8px 28px rgba(201,168,76,.38);transition:all var(--transition);letter-spacing:.02em;position:relative;overflow:hidden}
+.btn-primary::before{content:'';position:absolute;inset:0;background:rgba(255,255,255,.1);opacity:0;transition:opacity var(--transition)}
+.btn-primary:hover{transform:translateY(-3px);box-shadow:0 14px 44px rgba(201,168,76,.48)}
+.btn-primary:hover::before{opacity:1}
+.btn-primary:active{transform:translateY(0)}
+.btn-secondary{display:inline-flex;align-items:center;gap:8px;background:var(--white);color:var(--ink);border:1.5px solid rgba(201,168,76,.35);border-radius:100px;padding:14px 36px;font-family:'DM Sans',sans-serif;font-size:.92rem;font-weight:600;cursor:pointer;transition:all var(--transition)}
+.btn-secondary:hover{border-color:var(--gold);background:rgba(201,168,76,.06);transform:translateY(-2px)}
+.btn-sm{display:inline-flex;align-items:center;gap:6px;background:none;color:var(--gold-dark);border:1.5px solid rgba(201,168,76,.4);border-radius:8px;padding:9px 20px;font-size:.8rem;font-weight:600;cursor:pointer;transition:all var(--transition)}
+.btn-sm:hover{background:var(--gold);color:#fff;border-color:var(--gold);transform:translateY(-2px)}
+.btn-row{display:flex;gap:14px;align-items:center;flex-wrap:wrap;justify-content:center;margin-bottom:24px}
+.section-header{margin-bottom:40px;text-align:center}
+.section-header .label-sm{margin-bottom:12px;display:block}
+.section-header p{max-width:620px;margin:16px auto 0;font-size:.95rem}
+.divider{width:52px;height:3px;background:linear-gradient(90deg,var(--gold-dark),var(--gold-light));border-radius:100px;margin:20px auto}
+.card{background:var(--white);border:1.5px solid rgba(201,168,76,.12);border-radius:var(--radius);padding:32px;box-shadow:0 2px 12px var(--shadow);transition:all var(--transition)}
+.card:hover{box-shadow:0 8px 32px var(--shadow-deep);transform:translateY(-3px)}
+.card-grid{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+@media(max-width:800px){.card-grid{grid-template-columns:1fr}}
+.question-block{margin-bottom:36px}
+.question-text{font-size:.98rem;font-weight:600;color:var(--ink);margin-bottom:16px;line-height:1.5}
+.rating-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.rating-label{font-size:.73rem;color:var(--ink-mid);min-width:68px;font-weight:500}
+.rating-label.right{text-align:right}
+.rating-dots{display:flex;gap:7px;flex:1;justify-content:center;min-width:320px}
+.dot{width:36px;height:36px;border-radius:50%;border:2px solid rgba(201,168,76,.32);background:var(--cream);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:.72rem;font-weight:700;color:var(--ink-mid);transition:all .25s cubic-bezier(.4,0,.2,1);position:relative}
+.dot:hover{border-color:var(--gold);background:rgba(201,168,76,.12);transform:scale(1.08)}
+.dot.selected{background:linear-gradient(135deg,var(--gold-dark),var(--gold));border-color:var(--gold);color:#fff;transform:scale(1.2);box-shadow:0 5px 16px rgba(201,168,76,.42)}
+@media(max-width:480px){.dot{width:30px;height:30px;font-size:.65rem}.rating-dots{gap:5px;min-width:auto}}
+.score-ring{width:140px;height:140px;position:relative;margin:0 auto 20px}
+.score-ring svg{transform:rotate(-90deg)}
+.score-ring .track{fill:none;stroke:var(--cream-dark);stroke-width:9}
+.score-ring .fill{fill:none;stroke-width:9;stroke-linecap:round;stroke:url(#goldGrad);stroke-dasharray:314;transition:stroke-dashoffset 1.2s cubic-bezier(.4,0,.2,1)}
+.score-center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.score-number{font-family:'Cormorant Garamond',serif;font-size:2.4rem;font-weight:700;color:var(--ink);line-height:1}
+.score-max{font-size:.85rem;color:var(--ink-mid);font-weight:500}
+.result-badge{display:inline-flex;align-items:center;gap:8px;padding:12px 24px;border-radius:100px;font-size:.87rem;font-weight:700}
+.badge-low{background:rgba(196,98,42,.12);color:var(--rust);border:1.5px solid rgba(196,98,42,.28)}
+.badge-mid{background:rgba(62,80,96,.12);color:var(--slate);border:1.5px solid rgba(62,80,96,.28)}
+.badge-high{background:rgba(92,122,98,.12);color:var(--sage);border:1.5px solid rgba(92,122,98,.28)}
+.dimension-grid{display:grid;grid-template-columns:1fr 1fr;gap:22px;margin-bottom:40px}
+@media(max-width:800px){.dimension-grid{grid-template-columns:1fr}}
+.dimension-card{background:var(--white);border:1.5px solid rgba(201,168,76,.15);border-radius:var(--radius);padding:24px;cursor:pointer;transition:all var(--transition);position:relative;overflow:hidden}
+.dimension-card::before{content:'';position:absolute;top:0;left:0;right:0;bottom:0;background:linear-gradient(135deg,rgba(201,168,76,.08),transparent);opacity:0;transition:opacity var(--transition)}
+.dimension-card:hover{border-color:var(--gold);box-shadow:0 6px 24px rgba(201,168,76,.2);transform:translateY(-3px)}
+.dimension-card:hover::before{opacity:1}
+.dimension-card.active{border-color:var(--gold);box-shadow:0 8px 28px rgba(201,168,76,.25);background:linear-gradient(135deg,rgba(201,168,76,.04),var(--white))}
+.dimension-card .dim-header{display:flex;align-items:center;gap:12px;margin-bottom:14px;position:relative;z-index:1}
+.dim-icon{width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:1.2rem;background:linear-gradient(135deg,rgba(201,168,76,.18),rgba(201,168,76,.08))}
+.dim-header-text{flex:1}
+.dim-header-text h4{margin:0;font-size:.98rem}
+.dim-label{font-size:.75rem;color:var(--gold-dark);font-weight:700;margin-top:4px;letter-spacing:.08em}
+.dim-score-bar{height:7px;background:var(--cream-dark);border-radius:100px;margin-top:12px}
+.dim-score-fill{height:100%;border-radius:100px;background:linear-gradient(90deg,var(--gold-dark),var(--gold));width:0%;transition:width 1.2s ease}
+.chart-container{background:var(--white);border:1.5px solid rgba(201,168,76,.12);border-radius:var(--radius);padding:28px;position:relative;max-width:520px;margin:0 auto 36px}
+.levels-row{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;margin:36px 0}
+@media(max-width:900px){.levels-row{grid-template-columns:1fr 1fr}}
+@media(max-width:500px){.levels-row{grid-template-columns:1fr}}
+.level-card{background:var(--white);border:2px solid rgba(201,168,76,.15);border-radius:var(--radius);padding:24px;text-align:center;position:relative;transition:all var(--transition);cursor:pointer}
+.level-card:hover{transform:translateY(-4px)}
+.level-card.current{border-color:var(--gold);background:linear-gradient(135deg,rgba(201,168,76,.09),var(--white));box-shadow:0 10px 36px rgba(201,168,76,.22)}
+.level-badge{width:56px;height:56px;border-radius:50%;margin:0 auto 16px;display:flex;align-items:center;justify-content:center;font-size:1.4rem;background:var(--cream-dark);transition:all var(--transition)}
+.level-card.current .level-badge{background:linear-gradient(135deg,var(--gold-dark),var(--gold));box-shadow:0 6px 20px rgba(201,168,76,.35);transform:scale(1.1)}
+.current-marker{position:absolute;top:-14px;left:50%;transform:translateX(-50%);background:var(--gold);color:#fff;font-size:.65rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;padding:5px 12px;border-radius:100px;box-shadow:0 3px 12px rgba(201,168,76,.3)}
+.journal-field{margin-bottom:28px}
+.journal-label{font-size:.82rem;font-weight:700;color:var(--gold-dark);letter-spacing:.08em;text-transform:uppercase;margin-bottom:10px;display:block}
+.journal-textarea{width:100%;background:var(--cream);border:1.5px solid rgba(201,168,76,.22);border-radius:12px;padding:18px 22px;font-family:'DM Sans',sans-serif;font-size:.95rem;color:var(--ink);resize:vertical;min-height:110px;line-height:1.7;transition:all var(--transition);font-weight:400}
+.journal-textarea:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 4px rgba(201,168,76,.12);background:var(--white)}
+.journal-textarea::placeholder{color:rgba(26,20,16,.4)}
+.plan-item{background:var(--white);border:1.5px solid rgba(201,168,76,.12);border-radius:var(--radius);padding:28px;margin-bottom:24px;border-left:5px solid var(--gold);transition:all var(--transition);position:relative;overflow:hidden}
+.plan-item::before{content:'';position:absolute;top:0;left:0;right:0;bottom:0;background:linear-gradient(135deg,rgba(201,168,76,.05),transparent);opacity:0;transition:opacity var(--transition);pointer-events:none}
+.plan-item:hover{transform:translateY(-3px);box-shadow:0 6px 24px var(--shadow-deep)}
+.plan-item:hover::before{opacity:1}
+.plan-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;position:relative;z-index:1}
+.plan-title{flex:1}
+.plan-title h4{margin:0;font-size:.98rem}
+.plan-days{font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:var(--gold-dark);background:rgba(201,168,76,.12);padding:6px 14px;border-radius:100px;white-space:nowrap}
+.plan-actions{list-style:none}
+.plan-actions li{display:flex;align-items:flex-start;gap:11px;padding:10px 0;font-size:.93rem;color:var(--ink-mid);border-bottom:1px solid var(--cream-dark);position:relative;z-index:1}
+.plan-actions li:last-child{border-bottom:none}
+.plan-actions li::before{content:'→';color:var(--gold);font-weight:800;flex-shrink:0;margin-top:1px;font-size:.85rem}
+.trainer-tab-row{display:flex;gap:0;margin-bottom:32px;border:1.5px solid rgba(201,168,76,.18);border-radius:14px;overflow:hidden;background:rgba(201,168,76,.04)}
+.trainer-tab{flex:1;padding:14px 12px;text-align:center;font-size:.83rem;font-weight:700;cursor:pointer;background:transparent;color:var(--ink-mid);border:none;transition:all var(--transition);position:relative}
+.trainer-tab::after{content:'';position:absolute;bottom:0;left:0;right:0;height:3px;background:var(--gold);transform:scaleX(0);transition:transform var(--transition)}
+.trainer-tab.active{background:var(--white);color:var(--ink);box-shadow:0 2px 8px var(--shadow)}
+.trainer-tab.active::after{transform:scaleX(1)}
+.trainer-panel{display:none}
+.trainer-panel.active{display:block;animation:fadeSlideUp .4s ease}
+.report-header{background:linear-gradient(135deg,var(--ink) 0%,var(--ink-mid) 100%);color:var(--cream);border-radius:var(--radius);padding:48px;margin-bottom:40px;text-align:center;position:relative;overflow:hidden;box-shadow:0 8px 32px rgba(0,0,0,.15)}
+.report-header::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse 70% 55% at 35% 25%,rgba(201,168,76,.18),transparent 60%)}
+.report-header *{position:relative;z-index:1}
+.report-header h2{color:var(--gold-light);margin-bottom:8px;font-size:2rem}
+.report-header p{color:rgba(248,243,235,.75);font-size:.96rem}
+.report-grid{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-bottom:32px}
+@media(max-width:800px){.report-grid{grid-template-columns:1fr}}
+.report-card{background:var(--white);border:1.5px solid rgba(201,168,76,.12);border-radius:var(--radius);padding:28px}
+.score-row{display:flex;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--cream-dark);position:relative;z-index:1}
+.score-row:last-child{border-bottom:none}
+.score-chip{font-size:.86rem;font-weight:800;padding:4px 14px;border-radius:100px;background:rgba(201,168,76,.12);color:var(--gold-dark)}
+.tag-row{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.tag-strength{padding:7px 16px;border-radius:100px;font-size:.81rem;font-weight:700;background:rgba(92,122,98,.12);color:var(--sage);border:1px solid rgba(92,122,98,.3);transition:all var(--transition)}
+.tag-strength:hover{transform:translateY(-2px);box-shadow:0 4px 12px rgba(92,122,98,.15)}
+.tag-growth{padding:7px 16px;border-radius:100px;font-size:.81rem;font-weight:700;background:rgba(196,98,42,.1);color:var(--rust);border:1px solid rgba(196,98,42,.25);transition:all var(--transition)}
+.tag-growth:hover{transform:translateY(-2px);box-shadow:0 4px 12px rgba(196,98,42,.12)}
+.steps-indicator{display:flex;align-items:center;justify-content:center;gap:0;margin-bottom:44px;flex-wrap:wrap}
+.step-dot{width:12px;height:12px;border-radius:50%;background:var(--cream-dark);transition:all var(--transition);margin:0 6px}
+.step-dot.done{background:var(--gold)}
+.step-dot.current{background:var(--gold);transform:scale(1.6);box-shadow:0 0 0 4px rgba(201,168,76,.22)}
+.step-line{width:40px;height:2.5px;background:var(--cream-dark);margin:0 2px}
+.step-line.done{background:var(--gold)}
+@media(max-width:600px){.step-line{width:24px}}
+#toast{position:fixed;bottom:32px;right:24px;z-index:9999;background:var(--ink);color:var(--cream);padding:16px 28px;border-radius:12px;font-size:.88rem;font-weight:600;box-shadow:0 8px 32px var(--shadow-deep);transform:translateY(120px);opacity:0;transition:all .35s cubic-bezier(.4,0,.2,1);border:1px solid rgba(201,168,76,.2)}
+#toast.show{transform:translateY(0);opacity:1}
+.name-input{background:var(--cream);border:1.5px solid rgba(201,168,76,.25);border-radius:12px;padding:16px 22px;font-family:'DM Sans',sans-serif;font-size:1rem;color:var(--ink);width:100%;max-width:360px;transition:all var(--transition);font-weight:500}
+.name-input:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 4px rgba(201,168,76,.12);background:var(--white)}
+.name-input::placeholder{color:rgba(26,20,16,.35)}
+.accordion-item{margin-bottom:14px}
+.accordion-trigger{width:100%;display:flex;align-items:center;justify-content:space-between;background:var(--white);border:1.5px solid rgba(201,168,76,.12);border-radius:12px;padding:18px 22px;cursor:pointer;font-size:.96rem;font-weight:600;color:var(--ink);transition:all var(--transition)}
+.accordion-trigger:hover{border-color:var(--gold);background:rgba(201,168,76,.03)}
+.accordion-trigger .arrow{transition:transform .3s cubic-bezier(.4,0,.2,1);font-size:.75rem}
+.accordion-item.open .accordion-trigger .arrow{transform:rotate(180deg)}
+.accordion-body{display:none;padding:18px 22px 8px;background:var(--cream);border-radius:0 0 12px 12px;border:1.5px solid rgba(201,168,76,.1);border-top:none;font-size:.92rem;line-height:1.8;color:var(--ink-mid)}
+.accordion-item.open .accordion-body{display:block;animation:slideDown .3s ease}
+@keyframes slideDown{from{opacity:0;transform:translateY(-10px)}to{opacity:1;transform:translateY(0)}}
+hr.gold-line{border:none;height:2px;background:linear-gradient(90deg,transparent,var(--gold),transparent);margin:40px 0}
+.reveal{opacity:0;transform:translateY(24px);transition:opacity .7s ease,transform .7s ease}
+.reveal.visible{opacity:1;transform:none}
+[data-theme="dark"] .card,[data-theme="dark"] .dimension-card,[data-theme="dark"] .level-card,[data-theme="dark"] .plan-item,[data-theme="dark"] .report-card,[data-theme="dark"] .accordion-trigger,[data-theme="dark"] .trainer-tab,[data-theme="dark"] .chart-container{background:#261E16;border-color:rgba(201,168,76,.18)}
+[data-theme="dark"] .journal-textarea,[data-theme="dark"] .name-input{background:#1A1410;color:var(--ink)}
+[data-theme="dark"] .dot{background:#261E16}
+[data-theme="dark"] .accordion-body{background:#1A1410;border-color:rgba(201,168,76,.15)}
+[data-theme="dark"] .trainer-tab.active{background:#261E16;box-shadow:0 2px 8px rgba(0,0,0,.3)}
+@media print{#topnav,#progress-container,.nav-controls,.btn-primary,.btn-secondary,.btn-sm,#section-welcome{display:none !important}.section{padding:20px !important;min-height:auto}.card,.plan-item,.report-card{box-shadow:none;border:1px solid #ddd}body{background:#fff}}
+html[lang="ar"]{direction:rtl;text-align:right}
+html[lang="ar"] body{text-align:right}
+html[lang="ar"] .nav-controls{flex-direction:row-reverse}
+html[lang="ar"] .nav-logo{flex-direction:row-reverse}
+html[lang="ar"] .hero-title .line2{direction:ltr;text-align:right}
+html[lang="ar"] .card-grid,html[lang="ar"] .dimension-grid,html[lang="ar"] .report-grid,html[lang="ar"] .levels-row{direction:rtl}
+html[lang="ar"] .pillar{text-align:right}
+html[lang="ar"] .btn-row{justify-content:center;direction:rtl}
+html[lang="ar"] .dimension-card::before{direction:ltr}
+html[lang="ar"] .plan-item{border-left:none;border-right:5px solid var(--gold)}
+html[lang="ar"] .rating-label{text-align:center}
+html[lang="ar"] .rating-label.right{text-align:center}
+html[lang="ar"] .dim-icon{margin-left:auto;margin-right:0}
+html[lang="ar"] .plan-actions li::before{content:'←';margin-left:11px;margin-right:0}
+html[lang="ar"] .level-badge{margin-left:0;margin-right:auto}
+html[lang="ar"] .hero-emblem{margin-left:auto;margin-right:auto}
+html[lang="ar"] .btn-primary span,html[lang="ar"] .btn-secondary span{order:2}
+html[lang="ar"] .trainer-tab-row{flex-direction:row-reverse}
+html[lang="ar"] table tbody tr td:first-child{text-align:left}
+#lang-en-btn,#lang-ar-btn{font-weight:700;letter-spacing:.05em}
+#lang-en-btn.active,#lang-ar-btn.active{background:var(--gold);color:#fff;border-color:var(--gold)}
+</style>
+</head>
+<body>
+<svg style="width:0;height:0;position:absolute"><defs><linearGradient id="goldGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#9B7A2E"/><stop offset="100%" stop-color="#E8CB7A"/></linearGradient></defs></svg>
+<div id="app">
+<nav id="topnav">
+  <div class="nav-logo">✦ Coach Development</div>
+  <div class="nav-controls">
+    <button class="nav-btn" onclick="switchLanguage('en')" id="lang-en-btn" title="English">EN</button>
+    <button class="nav-btn" onclick="switchLanguage('ar')" id="lang-ar-btn" title="العربية">AR</button>
+    <button class="nav-btn" onclick="toggleTheme()" title="Toggle dark mode">🌙 Theme</button>
+    <button class="nav-btn" onclick="saveProgress()" title="Save your progress">💾 Save</button>
+    <button class="nav-btn" onclick="resetAll()" title="Reset all data">↺ Reset</button>
+  </div>
+</nav>
+<div id="progress-container"><div id="progress-bar"></div></div>
+
+<!-- WELCOME SECTION -->
+<section class="section active" id="section-welcome">
+  <div class="hero-bg"></div>
+  <div class="hero-content">
+    <div class="hero-emblem">✦</div>
+    <div class="label-sm">Holistic Coach Development System</div>
+    <h1 class="hero-title">Coach Development<br><span class="line2">Journey</span></h1>
+    <p class="hero-subtitle">"Develop yourself before developing others"</p>
+    <p class="hero-desc">A coach is not merely a skill provider. A coach is a whole person who develops whole people — in identity, character, capacity, and calling. This comprehensive platform guides your transformation across all 8 dimensions of holistic coaching.</p>
+    <div class="pillars">
+      <span class="pillar">🌱 Self-Awareness</span>
+      <span class="pillar">📈 Holistic Growth</span>
+      <span class="pillar">🤝 Practice Integration</span>
+      <span class="pillar">🏆 Leadership</span>
+      <span class="pillar">✖ Multiplication</span>
+    </div>
+    <div style="margin-bottom:32px;">
+      <label id="welcome-name-label" class="label-sm" style="display:block;margin-bottom:12px">Your Name</label>
+      <input id="coach-name" class="name-input" type="text" placeholder="Enter your full name to begin">
+    </div>
+    <button class="btn-primary" onclick="startJourney()">Start My Assessment <span>→</span></button>
+  </div>
+</section>
+
+<!-- IDENTITY SECTION -->
+<section class="section" id="section-identity">
+  <div class="container">
+    <div id="steps-2" class="steps-indicator"></div>
+    <div class="section-header">
+      <span class="label-sm">Section 2 of 8</span>
+      <h2>Coach Identity <em>Assessment</em></h2>
+      <div class="divider"></div>
+      <p>Understanding who you are as a coach is the foundation of everything you'll build. Rate each statement honestly on a 1–10 scale. There are no right or wrong answers — only honest reflection.</p>
+    </div>
+    <div id="identity-questions"></div>
+    <div class="card" id="identity-result" style="display:none;margin-bottom:32px;text-align:center;">
+      <div class="score-ring">
+        <svg viewBox="0 0 120 120" width="120" height="120">
+          <circle class="track" cx="60" cy="60" r="50"/>
+          <circle class="fill" id="identity-fill" cx="60" cy="60" r="50" stroke-dashoffset="314"/>
+        </svg>
+        <div class="score-center"><span class="score-number" id="identity-score-num">0</span><span class="score-max">/100</span></div>
+      </div>
+      <h3 id="identity-level-title" style="margin-top:12px;"></h3>
+      <div id="identity-badge" style="margin-top:12px;"></div>
+      <p id="identity-desc" style="margin-top:20px;max-width:520px;margin-left:auto;margin-right:auto;"></p>
+    </div>
+    <div class="btn-row">
+      <button class="btn-secondary" onclick="goTo('section-welcome')">← Back</button>
+      <button class="btn-primary" onclick="submitIdentity()">Calculate My Score</button>
+      <button class="btn-sm" id="next-to-wheel" style="display:none" onclick="goTo('section-wheel')">Continue to Growth Wheel →</button>
+    </div>
+  </div>
+</section>
+
+<!-- GROWTH WHEEL SECTION -->
+<section class="section" id="section-wheel">
+  <div class="container-wide">
+    <div class="steps-indicator" id="steps-3"></div>
+    <div class="section-header">
+      <span class="label-sm">Section 3 of 8</span>
+      <h2>Holistic Coach <em>Growth Wheel</em></h2>
+      <div class="divider"></div>
+      <p>Assess yourself across 8 interconnected dimensions of holistic coach development. Click each dimension to answer 5 targeted questions and build your unique growth profile.</p>
+    </div>
+    <div class="dimension-grid" id="dimension-selector"></div>
+    <div id="wheel-questions-panel" style="display:none;">
+      <div class="card" id="wheel-q-card">
+        <div id="wheel-dim-header" style="display:flex;align-items:center;gap:14px;margin-bottom:28px;"></div>
+        <div id="wheel-questions"></div>
+        <div class="btn-row" style="margin-top:28px;justify-content:flex-start;">
+          <button id="wheel-choose-btn" class="btn-sm" onclick="closeDimPanel()">← Choose Another Dimension</button>
+          <button id="wheel-save-btn" class="btn-primary" onclick="saveDimension()">Save This Dimension</button>
+        </div>
+      </div>
+    </div>
+    <div class="chart-container" id="wheel-chart-container" style="display:none;margin-top:36px;">
+      <canvas id="radarChart" height="400"></canvas>
+    </div>
+    <div id="wheel-analysis" style="display:none;margin-top:28px;">
+      <div class="card-grid">
+        <div class="card"><h4 id="wheel-h4-strength" style="margin-bottom:16px;">💪 Your Strength Areas</h4><div id="strength-tags" class="tag-row"></div></div>
+        <div class="card"><h4 id="wheel-h4-growth" style="margin-bottom:16px;">🌱 Your Growth Areas</h4><div id="growth-tags" class="tag-row"></div></div>
+      </div>
+    </div>
+    <div class="btn-row" style="margin-top:36px;">
+      <button class="btn-secondary" onclick="goTo('section-identity')">← Back</button>
+      <button class="btn-primary" id="next-wheel-btn" onclick="goTo('section-level')">Continue to Level Assessment →</button>
+    </div>
+  </div>
+</section>
+
+<!-- LEVEL SECTION -->
+<section class="section" id="section-level">
+  <div class="container">
+    <div class="steps-indicator" id="steps-4"></div>
+    <div class="section-header">
+      <span class="label-sm">Section 4 of 8</span>
+      <h2>Coach Development <em>Level</em></h2>
+      <div class="divider"></div>
+      <p>Based on your assessments, discover which stage of the coach development journey you're currently in. Understanding your level helps you set appropriate goals and expectations.</p>
+    </div>
+    <div class="levels-row" id="levels-row"></div>
+    <div class="card" id="level-detail" style="display:none;margin-top:32px;">
+      <h3 id="level-detail-title" style="margin-bottom:16px;"></h3>
+      <p id="level-detail-desc"></p>
+      <div id="level-detail-actions" style="margin-top:24px;"></div>
+    </div>
+    <div class="btn-row" style="margin-top:32px;">
+      <button class="btn-secondary" onclick="goTo('section-wheel')">← Back</button>
+      <button class="btn-primary" onclick="goTo('section-journal')">Continue to Self Discovery →</button>
+    </div>
+  </div>
+</section>
+
+<!-- JOURNAL SECTION -->
+<section class="section" id="section-journal">
+  <div class="container">
+    <div class="steps-indicator" id="steps-5"></div>
+    <div class="section-header">
+      <span class="label-sm">Section 5 of 8</span>
+      <h2>Self Discovery <em>Journal</em></h2>
+      <div class="divider"></div>
+      <p>Take time to reflect deeply on who you are as a coach. These journal entries will form the core of your personal coach profile and development strategy.</p>
+    </div>
+    <div class="card">
+      <div class="journal-field">
+        <label class="journal-label" for="j1">My Coach Identity Statement</label>
+        <textarea class="journal-textarea" id="j1" placeholder="Complete this: 'As a coach, I exist to...'"></textarea>
+      </div>
+      <div class="journal-field">
+        <label class="journal-label" for="j2">I Believe Coaching Exists Because...</label>
+        <textarea class="journal-textarea" id="j2" placeholder="Share your deepest belief about why coaching matters in the world..."></textarea>
+      </div>
+      <div class="journal-field">
+        <label class="journal-label" for="j3">My Biggest Coaching Strength Is...</label>
+        <textarea class="journal-textarea" id="j3" placeholder="What unique value do people experience when coached by you?"></textarea>
+      </div>
+      <div class="journal-field">
+        <label class="journal-label" for="j4">My Biggest Growth Area Is...</label>
+        <textarea class="journal-textarea" id="j4" placeholder="Be honest — what aspect of coaching needs the most development from you right now?"></textarea>
+      </div>
+      <div class="journal-field" style="margin-bottom:0;">
+        <label class="journal-label" for="j5">One Behavior I Must Change...</label>
+        <textarea class="journal-textarea" id="j5" placeholder="What specific behavior, if changed, would make you a significantly better coach?"></textarea>
+      </div>
+    </div>
+    <div class="btn-row" style="margin-top:32px;">
+      <button class="btn-secondary" onclick="goTo('section-level')">← Back</button>
+      <button class="btn-primary" onclick="saveJournal()">Save Journal & Continue →</button>
+    </div>
+  </div>
+</section>
+
+<!-- DEVELOPMENT PLAN SECTION -->
+<section class="section" id="section-plan">
+  <div class="container">
+    <div class="steps-indicator" id="steps-6"></div>
+    <div class="section-header">
+      <span class="label-sm">Section 6 of 8</span>
+      <h2>Personal Development <em>Plan</em></h2>
+      <div class="divider"></div>
+      <p>Your personalized 90-day growth plan, intelligently generated from your assessment results, growth wheel scores, and journal reflections. This is your roadmap to transformation.</p>
+    </div>
+    <div id="plan-container"></div>
+    <div class="btn-row" style="margin-top:32px;">
+      <button class="btn-secondary" onclick="goTo('section-journal')">← Back</button>
+      <button class="btn-primary" onclick="goTo('section-skills')">Continue to Skills Reflection →</button>
+    </div>
+  </div>
+</section>
+
+<!-- SKILLS SECTION -->
+<section class="section" id="section-skills">
+  <div class="container">
+    <div class="steps-indicator" id="steps-7"></div>
+    <div class="section-header">
+      <span class="label-sm">Section 7 of 8</span>
+      <h2>Coaching Skills <em>Reflection</em></h2>
+      <div class="divider"></div>
+      <p>Evaluate your core coaching skills with honest self-reflection. This assessment generates your Coaching Maturity Score and identifies your mastery level across key competencies.</p>
+    </div>
+    <div id="skills-questions"></div>
+    <div class="card" id="skills-result" style="display:none;margin-top:28px;">
+      <h3 id="skills-score-title" style="margin-bottom:20px;">Your Coaching Maturity Score</h3>
+      <div style="display:flex;align-items:center;gap:28px;flex-wrap:wrap;">
+        <div class="score-ring">
+          <svg viewBox="0 0 120 120" width="120" height="120">
+            <circle class="track" cx="60" cy="60" r="50"/>
+            <circle class="fill" id="skills-fill" cx="60" cy="60" r="50" stroke-dashoffset="314"/>
+          </svg>
+          <div class="score-center"><span class="score-number" id="skills-score-num">0</span><span class="score-max">/100</span></div>
+        </div>
+        <div style="flex:1;min-width:240px;">
+          <h4 id="skills-level-title" style="margin-bottom:10px;"></h4>
+          <p id="skills-desc" style="margin-bottom:16px;"></p>
+          <div id="skills-badges" class="tag-row"></div>
+        </div>
+      </div>
+    </div>
+    <div class="btn-row" style="margin-top:32px;">
+      <button class="btn-secondary" onclick="goTo('section-plan')">← Back</button>
+      <button class="btn-primary" onclick="submitSkills()">Calculate Maturity Score</button>
+      <button class="btn-sm" id="next-to-trainer" style="display:none" onclick="goTo('section-trainer')">Continue to Trainer Mode →</button>
+    </div>
+  </div>
+</section>
+
+<!-- TRAINER SECTION -->
+<section class="section" id="section-trainer">
+  <div class="container">
+    <div class="steps-indicator" id="steps-8"></div>
+    <div class="section-header">
+      <span class="label-sm">Section 8 of 8</span>
+      <h2>Trainer <em>Mode</em></h2>
+      <div class="divider"></div>
+      <p>Comprehensive guidance for trainers and facilitators on implementing this holistic coach development program effectively with groups, teams, and certification cohorts.</p>
+    </div>
+    <div class="trainer-tab-row">
+      <button class="trainer-tab active" onclick="openTrainerTab(this,'t-objectives')">Objectives</button>
+      <button class="trainer-tab" onclick="openTrainerTab(this,'t-activities')">Activities</button>
+      <button class="trainer-tab" onclick="openTrainerTab(this,'t-discussion')">Discussion</button>
+      <button class="trainer-tab" onclick="openTrainerTab(this,'t-flow')">Workshop Flow</button>
+    </div>
+    <div class="trainer-panel active" id="t-objectives">
+      <div class="card" style="margin-bottom:24px;">
+        <h4 style="margin-bottom:16px;">📚 Learning Objectives</h4>
+        <ul class="plan-actions">
+          <li>Participants will articulate their personal coach identity with clarity and powerful conviction.</li>
+          <li>Each person will assess themselves across 8 holistic dimensions and identify their priority growth areas.</li>
+          <li>Learners will understand the four development levels and locate themselves accurately on the journey.</li>
+          <li>Every participant will create a tangible, actionable 90-day personal development plan.</li>
+          <li>Coaches will evaluate their skills maturity and define specific next steps for continuous growth.</li>
+          <li>Participants will be equipped to multiply their impact by developing other coaches intentionally.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h4 style="margin-bottom:16px;">📋 Facilitation Best Practices</h4>
+        <ul class="plan-actions">
+          <li>Begin with a powerful story about a coach transformed through honest self-awareness. Stories open hearts before tools open minds.</li>
+          <li>Create psychological safety before asking deep identity questions. The Growth Wheel requires vulnerability.</li>
+          <li>Remember: you're developing whole people, not just teaching coaching skills. Technique matters far less than character.</li>
+          <li>Use breakout pairs for journal sharing—never full group. Depth requires safety, and safety requires intimacy.</li>
+          <li>End every session with a public, specific commitment. Action anchors transformation better than reflection alone.</li>
+          <li>Leave space for silence. The deepest insights emerge in the quiet spaces between words.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="trainer-panel" id="t-activities"><div id="trainer-activities-list"></div></div>
+    <div class="trainer-panel" id="t-discussion"><div class="card"><h4 id="trainer-h4-discussion" style="margin-bottom:16px;">💬 Facilitation Discussion Questions</h4><div id="discussion-q-list"></div></div></div>
+    <div class="trainer-panel" id="t-flow"><div class="card"><h4 id="trainer-h4-flow" style="margin-bottom:16px;">📅 Full-Day Workshop Flow (8:30 AM – 3:45 PM)</h4><div id="workshop-flow"></div></div></div>
+    <div class="btn-row" style="margin-top:32px;">
+      <button class="btn-secondary" onclick="goTo('section-skills')">← Back</button>
+      <button class="btn-primary" onclick="goTo('section-report')">View My Final Report →</button>
+    </div>
+  </div>
+</section>
+
+<!-- REPORT SECTION -->
+<section class="section" id="section-report">
+  <div class="container">
+    <div class="section-header">
+      <span class="label-sm">Your Complete Coach Development Report</span>
+      <h2>Coach Development <em>Profile</em></h2>
+      <div class="divider"></div>
+    </div>
+    <div class="report-header">
+      <div class="hero-emblem" style="width:68px;height:68px;font-size:1.6rem;margin-bottom:24px;">✦</div>
+      <h2 id="report-name"></h2>
+      <p id="report-date" style="margin-top:10px;"></p>
+      <div id="report-level-badge" style="margin-top:20px;"></div>
+    </div>
+    <div class="report-grid" style="margin-bottom:36px;" id="report-scores-grid"></div>
+    <div class="card" style="margin-bottom:36px;">
+      <h4 id="report-h4-wheel" style="margin-bottom:18px;">Growth Wheel — Your Visual Profile</h4>
+      <canvas id="reportRadarChart" height="320"></canvas>
+    </div>
+    <div class="card-grid" style="margin-bottom:36px;">
+      <div class="card"><h4 id="report-h4-strengths" style="margin-bottom:16px;">💪 Your Top Strengths</h4><div id="report-strengths" class="tag-row"></div></div>
+      <div class="card"><h4 id="report-h4-growth" style="margin-bottom:16px;">🌱 Your Growth Priorities</h4><div id="report-growth" class="tag-row"></div></div>
+    </div>
+    <div class="card" style="margin-bottom:36px;">
+      <h4 id="report-h4-journal" style="margin-bottom:18px;">📓 Your Journal Reflections</h4>
+      <div id="report-journal"></div>
+    </div>
+    <div class="card" style="margin-bottom:36px;">
+      <h4 id="report-h4-plan" style="margin-bottom:18px;">📋 Your 90-Day Development Plan (Summary)</h4>
+      <div id="report-plan-list"></div>
+    </div>
+    <div class="card" style="margin-bottom:36px;">
+      <h4 id="report-h4-nextsteps" style="margin-bottom:18px;">🎯 Your Recommended Next Steps</h4>
+      <ul class="plan-actions" id="report-nextsteps"></ul>
+    </div>
+    <div class="btn-row">
+      <button class="btn-secondary" onclick="goTo('section-trainer')">← Back</button>
+      <button class="btn-primary" onclick="exportPDF()">📄 Generate PDF Report</button>
+      <button class="btn-sm" onclick="window.print()">🖨 Print This Report</button>
+    </div>
+  </div>
+</section>
+
+</div><!-- #app -->
+<div id="toast"></div>
+
+<script>
+const STATE={name:'',lang:'en',identityAnswers:{},identityScore:0,wheelAnswers:{},wheelScores:{},coachLevel:0,journalAnswers:{},skillsAnswers:{},skillsScore:0,completedDimensions:new Set(),_activeDim:null};
+const SECTIONS=['section-welcome','section-identity','section-wheel','section-level','section-journal','section-plan','section-skills','section-trainer','section-report'];
+
+const TRANSLATIONS={
+  en:{
+    nav:{logo:'✦ Coach Development',theme:'🌙 Theme',save:'💾 Save',reset:'↺ Reset',langEn:'English',langAr:'العربية',themeTitle:'Toggle dark mode',saveTitle:'Save your progress',resetTitle:'Reset all data'},
+    welcome:{label:'Holistic Coach Development System',title:'Coach Development',subtitle:'"Develop yourself before developing others"',desc:'A coach is not merely a skill provider. A coach is a whole person who develops whole people — in identity, character, capacity, and calling. This comprehensive platform guides your transformation across all 8 dimensions of holistic coaching.',namePlaceholder:'Enter your full name to begin',nameLab:'Your Name',btn:'Start My Assessment'},
+    pillars:['🌱 Self-Awareness','📈 Holistic Growth','🤝 Practice Integration','🏆 Leadership','✖ Multiplication'],
+    identity:{label:'Section 2 of 8',title:'Coach Identity <em>Assessment</em>',desc:'Understanding who you are as a coach is the foundation of everything you\'ll build. Rate each statement honestly on a 1–10 scale. There are no right or wrong answers — only honest reflection.',calcBtn:'Calculate My Score',contBtn:'Continue to Growth Wheel →',low:'Foundation Building Needed',lowBadge:'🌱 Foundation Stage',lowDesc:'Your coaching identity is still forming—and that\'s exactly right. This is your exciting invitation to go deeper into who you are as a coach. Identity work must come before skill work. Stay curious.',mid:'Growing Identity',midBadge:'📈 Growth Stage',midDesc:'You have a developing sense of who you are as a coach. Some areas are clear, others still emerging. Keep investing in self-discovery alongside your skill development. Depth and clarity are coming.',high:'Strong Identity Foundation',highBadge:'✦ Strong Foundation',highDesc:'You carry a clear, settled sense of coach identity. This is a tremendous asset. Your challenge now is to let this identity multiply powerfully in others. Lead from this strength.',notAtAll:'Not at all',completely:'Completely',scoreLabel:'Coach Identity Score',scoreNum:'/100'},
+    wheel:{label:'Section 3 of 8',title:'Holistic Coach <em>Growth Wheel</em>',desc:'Assess yourself across 8 interconnected dimensions of holistic coach development. Click each dimension to answer 5 targeted questions and build your unique growth profile.',rateLabel:'Rate yourself 1-10 on each statement',dimLabel:'5 Questions',complete:'✓ Complete',notAssessed:'Not assessed yet',chooseBtn:'← Choose Another Dimension',saveBtn:'Save This Dimension',score:'Score:',power:'💪 Your Strength Areas',growth:'🌱 Your Growth Areas',contBtn:'Continue to Level Assessment →',never:'Never',always:'Always'},
+    level:{label:'Section 4 of 8',title:'Coach Development <em>Level</em>',desc:'Based on your assessments, discover which stage of the coach development journey you\'re currently in. Understanding your level helps you set appropriate goals and expectations.',you:'You Are Here',recActions:'Recommended Actions',levelLabel:'Level',ofLabel:'of',contBtn:'Continue to Self Discovery →'},
+    journal:{label:'Section 5 of 8',title:'Self Discovery <em>Journal</em>',desc:'Take time to reflect deeply on who you are as a coach. These journal entries will form the core of your personal coach profile and development strategy.',j1:'My Coach Identity Statement',j1Placeholder:'"Complete this: \'As a coach, I exist to...\'"',j2:'I Believe Coaching Exists Because...',j2Placeholder:'Share your deepest belief about why coaching matters in the world...',j3:'My Biggest Coaching Strength Is...',j3Placeholder:'What unique value do people experience when coached by you?',j4:'My Biggest Growth Area Is...',j4Placeholder:'Be honest — what aspect of coaching needs the most development from you right now?',j5:'One Behavior I Must Change...',j5Placeholder:'What specific behavior, if changed, would make you a significantly better coach?',saveBtn:'Save Journal & Continue →'},
+    plan:{label:'Section 6 of 8',title:'Personal Development <em>Plan</em>',desc:'Your personalized 90-day growth plan, intelligently generated from your assessment results, growth wheel scores, and journal reflections. This is your roadmap to transformation.',contBtn:'Continue to Skills Reflection →',goToWheel:'Complete the Growth Wheel assessment first to generate your development plan.',goToWheelBtn:'Go to Growth Wheel →',week1:'Days 1–30',week2:'Days 31–60',week3:'Days 61–90',focus1:'Foundation & Awareness',focus2:'Active Practice',focus3:'Integration & Habits',currentScore:'Current Score:',focusLabel:'Focus:',practiceLabel:'Practice:',actionLabel:'Action:',dailyLabel:'Daily Habit:'},
+    skills:{label:'Section 7 of 8',title:'Coaching Skills <em>Reflection</em>',desc:'Evaluate your core coaching skills with honest self-reflection. This assessment generates your Coaching Maturity Score and identifies your mastery level across key competencies.',scoreTitle:'Your Coaching Maturity Score',developing:'Developing Coach',developingDesc:'You\'re building foundational skills. Focus on deep listening and asking powerful questions. Practice relentlessly.',capable:'Capable Coach',capableDesc:'You have solid skills showing through. Some areas need intentional sharpening. Keep practicing with purpose.',effective:'Effective Coach',effectiveDesc:'You consistently demonstrate strong coaching skills. People grow measurably under your care.',master:'Master Coach',masterDesc:'Exceptional coaching maturity. Your skill and character work together beautifully.',calcBtn:'Calculate Maturity Score',contBtn:'Continue to Trainer Mode →',rarely:'Rarely',consistently:'Consistently',badgesLow:['Building Awareness','Needs Practice'],badgesMid:['Growing Competence','Consistent Practice'],badgesHigh:['High Effectiveness','Strong Listener','Powerful Questioner'],badgesMaster:['Master Level','Multiplier Ready','Coach of Coaches']},
+    trainer:{label:'Section 8 of 8',title:'Trainer <em>Mode</em>',desc:'Comprehensive guidance for trainers and facilitators on implementing this holistic coach development program effectively with groups, teams, and certification cohorts.',objectives:'Objectives',activities:'Activities',discussion:'Discussion',flow:'Workshop Flow',learningObj:'📚 Learning Objectives',practices:'📋 Facilitation Best Practices',facilitation:'💬 Facilitation Discussion Questions',workshop:'📅 Full-Day Workshop Flow (8:30 AM – 3:45 PM)',contBtn:'View My Final Report →',tip:'Facilitation tip:',tipText:'Let silence breathe here. Don\'t rush to fill the space. The deepest insights come after 10+ seconds of reflection. If needed, ask: "What\'s coming up for you as you sit with that question?"',tableTime:'Time',tableDuration:'Duration',tableSession:'Session',tableDescription:'Description',objectivesList:['Participants will articulate their personal coach identity with clarity and powerful conviction.','Each person will assess themselves across 8 holistic dimensions and identify their priority growth areas.','Learners will understand the four development levels and locate themselves accurately on the journey.','Every participant will create a tangible, actionable 90-day personal development plan.','Coaches will evaluate their skills maturity and define specific next steps for continuous growth.','Participants will be equipped to multiply their impact by developing other coaches intentionally.'],practicesList:['Begin with a powerful story about a coach transformed through honest self-awareness. Stories open hearts before tools open minds.','Create psychological safety before asking deep identity questions. The Growth Wheel requires vulnerability.','Remember: you\'re developing whole people, not just teaching coaching skills. Technique matters far less than character.','Use breakout pairs for journal sharing—never full group. Depth requires safety, and safety requires intimacy.','End every session with a public, specific commitment. Action anchors transformation better than reflection alone.','Leave space for silence. The deepest insights emerge in the quiet spaces between words.']},
+    report:{title:'Your Complete Coach Development Report',profile:'Coach Development <em>Profile</em>',completed:'Your Complete Coach Development Report',nameReport:'Assessment completed:',scores:'Assessment Scores',breakdown:'Growth Wheel Breakdown',journal:'📓 Your Journal Reflections',plan:'📋 Your 90-Day Development Plan (Summary)',strengths:'💪 Your Top Strengths',growth:'🌱 Your Growth Priorities',nextSteps:'🎯 Your Recommended Next Steps',notAnswered:'<em style="opacity:.6;">Not answered</em>',exportBtn:'📄 Generate PDF Report',printBtn:'🖨 Print This Report',identityScore:'Coach Identity Score',wheelAvg:'Growth Wheel Average',skillsMaturity:'Coaching Skills Maturity',dimensionsDone:'Dimensions Completed',devLevel:'Development Level',growthWheelLabel:'Growth Wheel — Your Visual Profile',j1:'My Coach Identity Statement',j2:'I Believe Coaching Exists Because...',j3:'My Biggest Strength Is...',j4:'My Biggest Growth Area Is...',j5:'One Behavior I Need to Change...',nextStepsExtra:'Review this assessment in 90 days to track your measurable growth',datePrefix:'Assessment completed:'},
+    buttons:{back:'← Back',next:'Next →',start:'Start',calc:'Calculate'},
+    pdf:{title:'HOLISTIC COACH DEVELOPMENT JOURNEY',report:'Report',journal:'Self Discovery Journal',plan:'90-Day Personal Development Plan',footer:'Holistic Coach Development Journey',page:'Page',of:'of',name:'Coach'},
+    common:{pageTitle:'Holistic Coach Development Journey — Professional Assessment Platform',toastProgressSaved:'Progress saved ✓',toastReset:'Reset all your progress? This cannot be undone.',toastIdentityScore:'Identity score:',toastAllComplete:'All dimensions complete! 🎉',toastDimSaved:'saved! Score:',toastAnswerAll:'Please answer all questions',toastGenerating:'Generating your professional PDF report...',toastPdfGenerated:'PDF generated! Check your downloads 📄',toastPdfError:'PDF error:',toastProgressSaving:'Saving progress...',toastEnterName:'Please enter your name to begin ✨',remaining:'remaining'},
+    identity_questions:["I clearly understand why I coach and what drives me at the deepest level","I know my core values and I can articulate them with clarity","My daily actions as a coach reflect my stated beliefs and values","I can clearly describe the coach I want to become in 5 years","I understand the distinct differences between coaching, mentoring, and teaching","I coach from a place of genuine care for those I develop","I have a clear personal philosophy of what excellent coaching looks like","I take full responsibility for my own growth and development as a coach","I can articulate my unique coaching strengths and differentiation","I feel confident and settled in my identity as a coach"],
+    dimensions:[{id:'purpose',icon:'🧭',name:'Purpose & Calling',questions:["I coach because I have a clear sense of calling, not just a job or role","I can articulate why I exist as a coach—my unique contribution","My coaching work feels deeply meaningful, never just transactional","I regularly reflect on whether my coaching aligns with my highest calling","I help those I coach discover their own sense of purpose and calling"]},{id:'identity',icon:'🪞',name:'Identity & Worth',questions:["I know who I am as a coach beyond my title, credentials, or role","My sense of worth as a coach is grounded in who I am, not performance outcomes","I coach from a place of security and peace, not fear of failure or judgment","I can receive difficult feedback about my coaching without taking it personally","I have a settled, grounded sense of who I am that guides all my decisions"]},{id:'physical',icon:'⚡',name:'Physical Health',questions:["I intentionally manage my energy so I show up fully present in every coaching conversation","I understand deeply how physical health directly impacts my coaching effectiveness","I maintain consistent sleep, exercise, and nutrition habits that sustain my energy","I recognize quickly when I'm physically depleted and take immediate steps to recover","I model physical discipline and self-care to those I coach"]},{id:'emotional',icon:'💎',name:'Emotional Intelligence',questions:["I'm aware of my own emotions during coaching conversations and can name them accurately","I can regulate my emotional reactions even when coaching becomes difficult or triggering","I read the emotional state of those I coach and respond with appropriate attunement","I create emotionally safe environments where people feel comfortable being honest","I process my own emotional challenges privately so they don't affect my coaching"]},{id:'relationships',icon:'🤝',name:'Relationships & Trust',questions:["I build genuine, authentic trust with those I coach over time","I invest in my coaching relationships beyond the formal coaching sessions","I'm known for being reliably present and consistent in all my relationships","I handle conflict in coaching relationships with skill, grace, and care","I give and receive accountability within my peer coaching community"]},{id:'skills',icon:'🎯',name:'Coaching Skills',questions:["I listen far more than I speak in my coaching conversations","I ask powerful, open-ended questions that challenge and expand thinking","I help people discover their own answers rather than providing solutions or directions","I give feedback that is specific, clear, and received without defensiveness","I design intentional coaching processes rather than simply reacting to situations"]},{id:'leadership',icon:'🏆',name:'Leadership Capacity',questions:["I lead myself first and thoroughly before I attempt to lead or influence others","I cast compelling vision that motivates and aligns people toward common purpose","I develop emerging leaders, not just followers or compliant people","I make wise decisions with clarity and courage even under significant pressure","I build healthy team culture that reflects my coaching values and commitments"]},{id:'spiritual',icon:'✨',name:'Spiritual Foundation',questions:["I regularly engage in practices that renew my inner life and spiritual vitality","My spiritual foundation provides deep stability during challenging seasons","I draw on deep conviction and faith, not just competence and technique","I'm attentive to the unseen, spiritual dimensions of the people I coach","I hold my coaching outcomes with humility, surrender, and trust"]}],
+    skills_questions:[{q:"I listen more than I speak in coaching conversations",tag:"Active Listening"},{q:"I ask powerful, open-ended questions that challenge and expand thinking",tag:"Powerful Questioning"},{q:"I develop people by drawing out their thinking, not giving instructions or answers",tag:"Development Mindset"},{q:"I give feedback that is specific, clear, and received without defensiveness",tag:"Effective Feedback"},{q:"I follow up intentionally on commitments made in coaching conversations",tag:"Accountability"},{q:"I create coaching environments where people feel safe enough to be completely honest",tag:"Psychological Safety"},{q:"I adapt and tailor my coaching approach to each person's unique personality and needs",tag:"Adaptability"},{q:"I have a structured, repeatable coaching process that I apply consistently",tag:"Process Discipline"}],
+    coach_levels:[{num:1,icon:'🌱',title:'Learner',range:[0,39],traits:['Building foundational awareness','Learning coaching concepts','Discovering coaching tools and frameworks','Finding your coaching why'],desc:"You're in the exciting foundational stage of your coaching journey. Your primary focus should be absorbing concepts, finding experienced mentors, and building deep self-awareness. Every remarkable coach started exactly here. Embrace this season fully—it's where transformation begins.",actions:['Find an experienced coaching mentor to guide your journey','Complete a foundational coaching certification course','Regularly shadow or observe experienced coaches in action','Establish a daily reflection habit using the journal sections']},{num:2,icon:'📖',title:'Practitioner',range:[40,59],traits:['Actively applying skills','Gaining real coaching experience','Receiving and integrating feedback','Building confidence gradually'],desc:"You're moving from theory into practice. This is the most transformative stage—full of learning through real-world doing. Seek feedback voraciously from those you coach. Practice consistently. Make mistakes, learn, adjust. This stage shapes the coach you'll become.",actions:['Coach at least 2-3 people regularly with consistency and commitment','Record and review your coaching sessions regularly','Join or create a peer coaching community for mutual accountability','Read 3 significant coaching books this quarter']},{num:3,icon:'⚙️',title:'Coach',range:[60,79],traits:['Developing others with skill','Coaching with confidence and ease','Creating measurable impact','Refining your unique methodology'],desc:"You're a capable, impactful coach. People genuinely grow under your care and guidance. Now focus on deepening your craft, sharpening your identity, and preparing to multiply what you've learned. Your work matters—honor it by continuing to grow.",actions:['Develop your personal coaching philosophy in writing','Lead a coaching group or team in your organization','Begin training and developing emerging coaches','Publish your coaching insights and perspectives']},{num:4,icon:'🚀',title:'Multiplier',range:[80,100],traits:['Building coaches who build coaches','Creating systems and cultures','Focused on legacy and impact','Coaching the coaches'],desc:"You're operating at the highest level—building coaches who build coaches. Your focus now is systems, culture, organizational transformation, and legacy. Protect your impact by staying grounded, continuing your personal growth, and never losing humility.",actions:['Design a complete coach development and certification program','Mentor 3+ coaches with intentional, strategic investment','Create replicable coaching tools, processes, and resources','Document your coaching legacy for future generations']}],
+    dev_plan:{purpose:{title:'Purpose & Calling Clarity',practice:'Weekly purpose review and journaling',action:'Write and refine your personal coach calling statement',daily:'Begin each day by reconnecting with your deeper why'},identity:{title:'Identity Anchoring',practice:'Daily affirmation and reflection exercise',action:'Identify and write 3 core identity statements that define you',daily:'Start each coaching session from a place of settled identity'},physical:{title:'Physical Energy Management',practice:'Daily movement plus consistent sleep discipline',action:'Create a detailed weekly energy management schedule',daily:'Track your energy levels and adjust your coaching load accordingly'},emotional:{title:'Emotional Intelligence Development',practice:'Pause before reacting; daily emotional awareness',action:'Learn and apply the RULER emotional intelligence framework',daily:'Name your emotional state before each coaching session'},relationships:{title:'Relationship Depth & Investment',practice:'Intentional connection time beyond formal sessions',action:'Invest deeply in 3 key coaching relationships this quarter',daily:'Send one encouraging message to someone you coach'},skills:{title:'Core Coaching Skills Mastery',practice:'Record and review one coaching session per week',action:'Practice deliberately asking 5 powerful questions each session',daily:"Reflect: Did I listen more than I spoke today?"},leadership:{title:'Leadership Capacity Development',practice:'Lead yourself before leading others',action:'Identify and develop 2 potential leaders in your sphere',daily:'Make one courageous leadership decision each day'},spiritual:{title:'Inner Life Renewal & Vitality',practice:'Daily stillness and reflection practice',action:'Establish a consistent rhythm of spiritual renewal and prayer',daily:'Begin and end each day with a grounding, centering practice'}},
+    trainer_activities:[{title:'🪞 Mirror Moment',duration:'20 min',desc:'Participants write their current coaching identity statement without help. Share in pairs. Rewrite after teaching input. Compare before/after versions. Discuss growth in clarity and conviction.'},{title:'🎡 Wheel Walking',duration:'30 min',desc:'Participants complete their 8-dimension Growth Wheel visually on paper. Walk the room examining others\' wheels. Identify patterns, common strengths, shared growth areas in the group.'},{title:"📖 The Coach's Letter from the Future",duration:'25 min',desc:'Each participant writes a letter from their future self (5 years ahead) to their current self. What would they say? What warnings? What encouragement? Share in triads.'},{title:'🤝 Development Triads',duration:'45 min',desc:'Groups of three: one coach, one coachee, one observer. Run a 10-minute coaching conversation. Observer provides structured feedback. Rotate roles. Debrief insights.'},{title:'🧗 Level Mapping',duration:'20 min',desc:'Participants self-assess their development level honestly. Interview a partner about reasoning. Challenge each other on aspirational vs. actual levels. Discuss the gap.'},{title:'🚀 Multiplication Vision Session',duration:'20 min',desc:"If you developed 3 coaches intentionally this year—who would they be? What would that require of you? Sketch a basic multiplication plan. Share commitments with a partner."}],
+    discussion_questions:["What's the real difference between someone who coaches and someone who IS a coach? Where are you on that spectrum?","Which of the 8 dimensions surprised you most? Why? What does that reveal?","What belief about yourself as a coach might be silently holding you back from your next level?","Who has shaped your coaching identity most profoundly? How did they do it?","If you stopped coaching tomorrow, what would genuinely be missing in the world?","What does a coach look like who has neglected their inner life? Have you seen this? What's the cost?","How does a coach's physical state directly affect the people they develop?","What's the real cost of a coach who hasn't done deep emotional intelligence work?","What would it genuinely take for you to move from being 'a coach' to being 'a multiplier'?","What one specific commitment will you make after today that you didn't have before this assessment?"],
+    workshop_flow:[{time:'8:30 AM',dur:'30 min',title:'Welcome & Framing',desc:"Icebreaker. Opening story of coach transformation. Frame: We're developing whole people today, not just teaching coaching skills."},{time:'9:00 AM',dur:'45 min',title:'Coach Identity Assessment',desc:'Complete identity assessment. Teach identity concepts. Mirror Moment activity in pairs.'},{time:'9:45 AM',dur:'60 min',title:'Holistic Growth Wheel',desc:'Complete all 8 dimensions. Wheel Walking activity. Group debrief on patterns.'},{time:'10:45 AM',dur:'15 min',title:'Break',desc:'Intentional transition. Encourage walking, reflection, journaling.'},{time:'11:00 AM',dur:'45 min',title:'Coach Development Levels',desc:'Teach 4 levels. Level Mapping activity. Small group discussion.'},{time:'11:45 AM',dur:'30 min',title:'Self Discovery Journal',desc:'Individual reflection time. Play gentle reflective music. Do NOT rush this.'},{time:'12:15 PM',dur:'60 min',title:'Lunch',desc:'Encourage conversations about growth. Trainer circulates, listens, learns.'},{time:'1:15 PM',dur:'45 min',title:'Personal Development Plan',desc:'Build 90-day plans. Pair accountability partners for follow-through.'},{time:'2:00 PM',dur:'45 min',title:'Coaching Skills Reflection',desc:'Skills assessment. Development Triads practice activity.'},{time:'2:45 PM',dur:'30 min',title:'Multiplication Vision',desc:'Multiplication activity. Who will you develop? Sketch your plan.'},{time:'3:15 PM',dur:'30 min',title:'Commitment & Closing',desc:'Report walkthrough. Public commitments. Blessing and sending.'}]
+  },
+  ar:{
+    nav:{logo:'✦ تطوير المدرب',theme:'🌙 المظهر',save:'💾 حفظ',reset:'↺ إعادة تعيين',langEn:'الإنجليزية',langAr:'العربية',themeTitle:'تبديل الوضع الداكن',saveTitle:'حفظ التقدم',resetTitle:'إعادة تعيين الكل'},
+    welcome:{label:'نظام تطوير المدرب الشامل',title:'رحلة تطوير',subtitle:'"طور نفسك قبل أن تطور الآخرين"',desc:'المدرب ليس مجرد مزود مهارات. المدرب هو شخص كامل يطور أشخاصًا كاملين — في الهوية والشخصية والقدرة والدعوة. تأخذك هذه المنصة الشاملة في رحلة تحول عبر 8 أبعاد من التدريب الشامل.',namePlaceholder:'أدخل اسمك الكامل لبدء الرحلة',nameLab:'اسمك',btn:'ابدأ التقييم الخاص بي'},
+    pillars:['🌱 الوعي الذاتي','📈 النمو الشامل','🤝 دمج الممارسة','🏆 القيادة','✖ التضاعف'],
+    identity:{label:'القسم 2 من 8',title:'تقييم <em>هوية المدرب</em>',desc:'فهم من أنت كمدرب هو الأساس لكل ما ستبنيه. قيّم كل عبارة بصراحة على مقياس من 1 إلى 10. لا توجد إجابات صحيحة أو خاطئة — فقط انعكاس صادق.',calcBtn:'احسب نتيجتي',contBtn:'المتابعة إلى عجلة النمو →',low:'يتطلب بناء الأساس',lowBadge:'🌱 مرحلة الأساس',lowDesc:'هويتك كمدرب لا تزال في التشكل — وهذا صحيح تماما. هذه دعوتك المثيرة للذهاب أعمق في من تكون كمدرب. يجب أن يأتي العمل على الهوية قبل العمل على المهارات. ابقَ فضولياً.',mid:'هوية متنامية',midBadge:'📈 مرحلة النمو',midDesc:'لديك شعور نامٍ بمن أنت كمدرب. بعض المناطق واضحة، والبعض الآخر لا يزال يظهر. استمر في الاستثمار في اكتشاف الذات إلى جانب تطوير المهارات. العمق والوضوح قادمان.',high:'أساس هوية قوي',highBadge:'✦ أساس قوي',highDesc:'أنت تحمل فهماً واضحاً ومستقراً لهويتك كمدرب. هذا أصل عظيم. تحديك الآن هو أن تدع هذه الهوية تتضاعف بقوة في الآخرين. اقيد من هذه القوة.',notAtAll:'ليس على الإطلاق',completely:'تماماً',scoreLabel:'نتيجة هوية المدرب',scoreNum:'/100'},
+    wheel:{label:'القسم 3 من 8',title:'عجلة <em>نمو المدرب الشامل</em>',desc:'قيّم نفسك عبر 8 أبعاد متصلة من تطوير المدرب الشامل. انقر على كل بعد للإجابة على 5 أسئلة موجهة وبناء ملفك الفريد للنمو.',rateLabel:'قيّم نفسك من 1-10 على كل عبارة',dimLabel:'5 أسئلة',complete:'✓ مكتمل',notAssessed:'لم يتم تقييمه بعد',chooseBtn:'← اختر بعداً آخر',saveBtn:'احفظ هذا البعد',score:'النتيجة:',power:'💪 مناطق قوتك',growth:'🌱 مناطق نموك',contBtn:'المتابعة إلى تقييم المستوى →',never:'أبداً',always:'دائماً'},
+    level:{label:'القسم 4 من 8',title:'مستوى <em>تطوير المدرب</em>',desc:'بناءً على تقييماتك، اكتشف أي مرحلة من رحلة تطوير المدرب أنت فيها حاليا. يساعدك فهم مستويك على وضع أهداف وتوقعات مناسبة.',you:'أنت هنا',recActions:'الإجراءات الموصى بها',levelLabel:'المستوى',ofLabel:'من',contBtn:'المتابعة إلى اكتشاف الذات →'},
+    journal:{label:'القسم 5 من 8',title:'مجلة <em>اكتشاف الذات</em>',desc:'خذ وقتاً للتأمل العميق في من أنت كمدرب. ستشكل مدخلات المجلة هذه جوهر ملفك الشخصي لكمدرب واستراتيجية التطوير الخاصة بك.',j1:'بيان هويتي كمدرب',j1Placeholder:'"أكمل هذا: كمدرب، أنا موجود لـ..."',j2:'أعتقد أن التدريب موجود لأن...',j2Placeholder:'شارك معتقدك الأعمق حول سبب أهمية التدريب في العالم...',j3:'أكبر قوة التدريب لدي هي...',j3Placeholder:'ما القيمة الفريدة التي يختبرها الناس عندما يتلقون التدريب منك؟',j4:'أكبر منطقة نمو لدي هي...',j4Placeholder:'كن صادقاً — ما جانب التدريب الذي يحتاج إلى تطوير أكثر من أي شيء آخر؟',j5:'سلوك واحد يجب أن أغيره...',j5Placeholder:'ما السلوك المحدد الذي إذا تغير، سيجعلك مدرباً أفضل بكثير؟',saveBtn:'احفظ المجلة والمتابعة →'},
+    plan:{label:'القسم 6 من 8',title:'خطة <em>التطوير الشخصي</em>',desc:'خطتك المتخصصة للنمو لمدة 90 يوماً، والتي تم إنشاؤها بذكاء من نتائج التقييم الخاصة بك وعوامل أخرى. هذا هو خريطة الطريق الخاصة بك للتحول.',contBtn:'المتابعة إلى انعكاس المهارات →',goToWheel:'أكمل تقييم عجلة النمو أولاً لإنشاء خطة التطوير الخاصة بك.',goToWheelBtn:'اذهب إلى عجلة النمو →',week1:'الأيام 1–30',week2:'الأيام 31–60',week3:'الأيام 61–90',focus1:'التأسيس والوعي',focus2:'الممارسة النشطة',focus3:'التكامل والعادات',currentScore:'النتيجة الحالية:',focusLabel:'التركيز:',practiceLabel:'الممارسة:',actionLabel:'الإجراء:',dailyLabel:'العادة اليومية:'},
+    skills:{label:'القسم 7 من 8',title:'انعكاس مهارات التدريب',desc:'قيّم مهارات التدريب الأساسية لديك بصراحة مع الذات. يولد هذا التقييم نتيجة النضج في التدريب الخاصة بك ويحدد مستوى إتقانك عبر الكفاءات الرئيسية.',scoreTitle:'نتيجة نضج التدريب الخاصة بك',developing:'مدرب متطور',developingDesc:'أنت تبني مهارات أساسية. ركز على الاستماع العميق وطرح أسئلة قوية. تدرب بلا كلل.',capable:'مدرب قادر',capableDesc:'لديك مهارات صلبة تظهر. بعض المناطق تحتاج إلى الشحذ المقصود. استمر في الممارسة بغرض.',effective:'مدرب فعال',effectiveDesc:'أنت تظهر باستمرار مهارات تدريب قوية. الناس ينمون بشكل ملموس تحت رعايتك.',master:'مدرب متقن',masterDesc:'نضج استثنائي في التدريب. مهاراتك وشخصيتك تعملان معاً بشكل جميل.',calcBtn:'احسب نتيجة النضج',contBtn:'المتابعة إلى وضع المدرب →',rarely:'نادراً',consistently:'باستمرار',badgesLow:['بناء الوعي','يحتاج إلى ممارسة'],badgesMid:['الكفاءة المتنامية','الممارسة المتسقة'],badgesHigh:['فعالية عالية','مستمع قوي','أسئلة قوية'],badgesMaster:['مستوى متقن','جاهز للتضاعف','مدرب المدربين']},
+    trainer:{label:'القسم 8 من 8',title:'وضع المدرب',desc:'إرشادات شاملة للمدربين والميسرين حول تنفيذ برنامج تطوير المدرب الشامل بفعالية مع المجموعات والفرق وأطراف الشهادات.',objectives:'الأهداف',activities:'الأنشطة',discussion:'النقاش',flow:'سير العمل',learningObj:'📚 أهداف التعلم',practices:'📋 أفضل الممارسات في التسهيل',facilitation:'💬 أسئلة نقاش التسهيل',workshop:'📅 سير ورشة العمل اليومية (8:30 صباحاً – 3:45 مساءً)',contBtn:'عرض تقريري النهائي →',tip:'نصيحة التسهيل:',tipText:'اترك مساحة للصمت هنا. لا تتعجل لملء الفراغ. أعمق الرؤى تأتي بعد 10+ ثوانٍ من التأمل. إذا لزم الأمر، اسأل: "ما الذي يظهر لك وأنت تتأمل هذا السؤال؟"',tableTime:'الوقت',tableDuration:'المدة',tableSession:'الجلسة',tableDescription:'الوصف',objectivesList:['سيتمكن المشاركون من التعبير عن هويتهم الشخصية كمدربين بوضوح وقناعة قوية.','سيقيّم كل شخص نفسه عبر 8 أبعاد شاملة ويحدد أولويات نموه.','سيفهم المتعلمون مستويات التطوير الأربعة ويحددون موقعهم بدقة في الرحلة.','سينشئ كل مشارك خطة تطوير شخصية ملموسة وقابلة للتنفيذ لمدة 90 يوماً.','سيقيّم المدربون نضج مهاراتهم ويحددون خطوات تالية محددة للنمو المستمر.','سيتم تجهيز المشاركين لتضاعف تأثيرهم من خلال تطوير مدربين آخرين بنية.'],
+practicesList:['ابدأ بقصة قوية عن مدرب تحول من خلال الوعي الذاتي الصادق. القصص تفتح القلوب قبل أن تفتح الأدوات العقول.','خلق الأمان النفسي قبل طرح أسئلة الهوية العميقة. عجلة النمو تتطلب الضعف.','تذكر: أنت تطور أشخاصاً كاملين، ليس فقط تعليم مهارات تدريب. التقنية أقل أهمية بكثير من الشخصية.',"استخدم أزواج المجموعات الفرعية لمشاركة المجلة - أبداً المجموعة الكاملة. العمق يتطلب الأمان، والأمان يتطلب الحميمية.",'اختتم كل جلسة بالتزام عام محدد. الأفعال ترسخ التحول أفضل من التأمل وحده.',"اترك مساحة للصمت. أعمق الرؤى تظهر في المساحات الهادئة بين الكلمات."]},
+    report:{title:'تقريرك الكامل لتطوير المدرب',profile:'ملف تطوير المدرب',completed:'تقريرك الكامل لتطوير المدرب',nameReport:'تم إكمال التقييم:',scores:'نتائج التقييم',breakdown:'تفصيل عجلة النمو',journal:'📓 انعكاسات المجلة الخاصة بك',plan:'📋 ملخص خطة التطوير لمدة 90 يوماً الخاصة بك',strengths:'💪 أكبر نقاط قوتك',growth:'🌱 أولويات النمو لديك',nextSteps:'🎯 خطواتك الموصى بها التالية',notAnswered:'<em style="opacity:.6;">لم يتم الإجابة</em>',exportBtn:'📄 إنشاء تقرير PDF',printBtn:'🖨 اطبع هذا التقرير',identityScore:'نتيجة هوية المدرب',wheelAvg:'متوسط عجلة النمو',skillsMaturity:'نضج مهارات التدريب',dimensionsDone:'الأبعاد المكتملة',devLevel:'مستوى التطوير',growthWheelLabel:'عجلة النمو — ملفك البصري',j1:'بيان هويتي كمدرب',j2:'أعتقد أن التدريب موجود لأن...',j3:'أكبر نقاط قوتي هي...',j4:'أكبر منطقة نمو لدي هي...',j5:'سلوك واحد يجب أن أغيره...',nextStepsExtra:'راجع هذا التقييم بعد 90 يوماً لتتبع نموك القابل للقياس',datePrefix:'تم إكمال التقييم:'},
+    buttons:{back:'← رجوع',next:'التالي →',start:'ابدأ',calc:'احسب'},
+    pdf:{title:'رحلة تطوير المدرب الشامل',report:'التقرير',journal:'مجلة اكتشاف الذات',plan:'خطة التطوير الشخصي لمدة 90 يوماً',footer:'رحلة تطوير المدرب الشامل',page:'صفحة',of:'من',name:'مدرب'},
+    common:{pageTitle:'رحلة تطوير المدرب الشامل — منصة التقييم المهني',toastProgressSaved:'تم حفظ التقدم ✓',toastReset:'إعادة تعيين كل التقدم؟ لا يمكن التراجع عن هذا.',toastIdentityScore:'نتيجة الهوية:',toastAllComplete:'جميع الأبعاد مكتملة! 🎉',toastDimSaved:'محفوظة! النتيجة:',toastAnswerAll:'يرجى الإجابة على جميع الأسئلة',toastGenerating:'إنشاء تقرير PDF احترافي...',toastPdfGenerated:'تم إنشاء PDF! تحقق من التنزيلات 📄',toastPdfError:'خطأ في PDF:',toastProgressSaving:'حفظ التقدم...',toastEnterName:'يرجى إدخال اسمك لبدء الرحلة ✨',remaining:'متبقية'},
+    identity_questions:["أفهم بوضوح سبب قيامي بالتدريب وما يحركني على أعمق المستويات","أعرف قيمي الأساسية وأستطيع التعبير عنها بوضوح","تعكس أفعالي اليومية كمدرب معتقداتي وقيمي المعلنة","يمكنني وصف المدرب الذي أريد أن أصبحه في خمس سنوات بوضوح","أفهم الفروقات الواضحة بين التدريب والإرشاد والتعليم","أقوم بالتدريب من مكان الرعاية الحقيقية لمن أطورهم","لدي فلسفة شخصية واضحة حول ما يبدو عليه التدريب الممتاز","أتحمل المسؤولية الكاملة عن نموي وتطوري كمدرب","أستطيع التعبير عن نقاط قوتي الفريدة في التدريب وتمايزي","أشعر بالثقة والاستقرار في هويتي كمدرب"],
+    dimensions:[{id:'purpose',icon:'🧭',name:'الغرض والدعوة',questions:["أقوم بالتدريب لأن لدي شعورًا واضحًا بالدعوة وليس فقط وظيفة أو دورًا","يمكنني التعبير عن سبب وجودي كمدرب — مساهمتي الفريدة","يبدو عملي في التدريب ذا معنى عميق، وليس مجرد معاملة","أتأمل بانتظام ما إذا كان التدريب الخاص بي متوافقًا مع دعوتي العليا","أساعد من أقوم بتدريبهم على اكتشاف شعورهم بالغرض والدعوة"]},{id:'identity',icon:'🪞',name:'الهوية والقيمة',questions:["أعرف من أنت كمدرب بما يتجاوز عنواني أو بيانات اعتماداتي أو دوري","إحساسي بقيمتي كمدرب مبني على من أنا وليس على نتائج الأداء","أقوم بالتدريب من مكان الأمان والسلام وليس من مكان الخوف من الفشل أو الحكم","يمكنني تلقي الملاحظات الصعبة حول التدريب دون أن أأخذها على محمل شخصي","لدي شعور مستقر وراسخ بمن أنا يوجه جميع قراراتي"]},{id:'physical',icon:'⚡',name:'الصحة البدنية',questions:["أدير طاقتي بعناية حتى أظهر بحضور كامل في كل محادثة تدريب","أفهم بعمق كيف تؤثر الصحة البدنية مباشرة على فعالية التدريب الخاصة بي","أحافظ على عادات نوم وتمرين وتغذية متسقة تستدعي طاقتي","أتعرف بسرعة على الإرهاق البدني وأتخذ خطوات فورية للتعافي","أمثل الانضباط البدني والاعتناء بالذات لمن أقوم بتدريبهم"]},{id:'emotional',icon:'💎',name:'الذكاء العاطفي',questions:["أنا مدرك لعواطفي أثناء محادثات التدريب وأستطيع تسميتها بدقة","يمكنني تنظيم ردود أفعالي العاطفية حتى عندما يصبح التدريب صعباً أو محفزاً","أقرأ الحالة العاطفية لمن أقوم بتدريبهم وأستجيب بالتوازن المناسب","أنشئ بيئات آمنة عاطفياً حيث يشعر الناس بالراحة للكون صادقين تماماً","أعالج تحدياتي العاطفية بشكل خاص حتى لا تؤثر على التدريب الخاص بي"]},{id:'relationships',icon:'🤝',name:'العلاقات والثقة',questions:["أبني ثقة حقيقية وأصلية مع من أقوم بتدريبهم بمرور الوقت","أستثمر في علاقات التدريب الخاصة بي بما يتجاوز جلسات التدريب الرسمية","أُعرّف بأنني حاضر بموثوقية واتساق في جميع علاقاتي","أتعامل مع النزاع في علاقات التدريب بمهارة وأناقة وعناية","أعطي وأتلقى المساءلة داخل مجتمع التدريب الزملاء الخاص بي"]},{id:'skills',icon:'🎯',name:'مهارات التدريب',questions:["أستمع أكثر بكثير مما أتحدث في محادثات التدريب الخاصة بي","أسأل أسئلة قوية وشاملة تطعن وتوسع التفكير","أساعد الناس على اكتشاف إجاباتهم الخاصة بدلاً من تقديم الحلول أو التوجيهات","أعطي تعليقات محددة وواضحة وتُقبل دون دفاع","أصمم عمليات تدريب مقصودة بدلاً من مجرد رد الفعل على الحالات"]},{id:'leadership',icon:'🏆',name:'قدرة القيادة',questions:["أقود نفسي أولاً وبالكامل قبل أن أحاول قيادة الآخرين أو التأثير عليهم","أصيغ رؤية مقنعة تحفز وتوازن الناس نحو غرض مشترك","أطور قادة ناشئين وليس مجرد أتباع أو أشخاص مطيعين","أتخذ قرارات حكيمة بوضوح وجرأة حتى تحت ضغط كبير","أبني ثقافة فريق صحية تعكس قيم والتزامات التدريب الخاصة بي"]},{id:'spiritual',icon:'✨',name:'الأساس الروحي',questions:["أشارك بانتظام في الممارسات التي تجدد حياتي الداخلية وحيويتي الروحية","يوفر أساسي الروحي الاستقرار العميق خلال المواسم الصعبة","أستمد من الاقتناع والإيمان العميق وليس فقط الكفاءة والتقنية","أنا منتبه للأبعاد المرئية والروحية لمن أقوم بتدريبهم","أمسك بنتائج التدريب الخاصة بي بتواضع واستسلام وثقة"]}],
+    skills_questions:[{q:"أستمع أكثر مما أتحدث في محادثات التدريب",tag:"الاستماع النشط"},{q:"أسأل أسئلة قوية وشاملة تطعن وتوسع التفكير",tag:"الأسئلة القوية"},{q:"أطور الناس من خلال استخراج تفكيرهم وليس إعطاء التعليمات أو الإجابات",tag:"عقلية التطوير"},{q:"أعطي تعليقات محددة وواضحة وتُقبل دون دفاع",tag:"التعليقات الفعالة"},{q:"أتابع بقصد على الالتزامات المقدمة في محادثات التدريب",tag:"المساءلة"},{q:"أنشئ بيئات تدريب حيث يشعر الناس بالأمان الكافي ليكونوا صادقين تماماً",tag:"السلامة النفسية"},{q:"أتكيف وأخصص نهج التدريب الخاص بي لشخصية واحتياجات كل شخص فريدة",tag:"التكيفية"},{q:"لدي عملية تدريب منظمة وقابلة للتكرار أطبقها باستمرار",tag:"انضباط العملية"}],
+    coach_levels:[{num:1,icon:'🌱',title:'المتعلم',range:[0,39],traits:['بناء الوعي الأساسي','تعلم مفاهيم التدريب','اكتشاف أدوات وأطر التدريب','العثور على سبب التدريب الخاص بك'],desc:"أنت في مرحلة التأسيس المثيرة من رحلة التدريب الخاصة بك. يجب أن يكون تركيزك الأساسي على استيعاب المفاهيم والعثور على مدربين ذوي خبرة وبناء الوعي الذاتي العميق. بدأ كل مدرب رائع بالضبط هنا. احتضن هذا الموسم بالكامل — إنه المكان الذي يبدأ التحول.",actions:['ابحث عن مدرب تدريب ذي خبرة لتوجيه رحلتك','أكمل دورة شهادة تدريب أساسية','راقب بانتظام أو لاحظ المدربين ذوي الخبرة أثناء العمل','أنشئ عادة انعكاس يومية باستخدام أقسام المجلة']},{num:2,icon:'📖',title:'الممارس',range:[40,59],traits:['تطبيق المهارات بنشاط','اكتساب تجربة تدريب حقيقية','تلقي وتكامل التعليقات','بناء الثقة تدريجياً'],desc:"أنت تنتقل من النظرية إلى الممارسة. هذه هي المرحلة الأكثر تحويلاً — مليئة بالتعلم من خلال العمل في العالم الحقيقي. اطلب التعليقات بنهم من من تقوم بتدريبهم. تدرب باستمرار. ارتكب الأخطاء وتعلم واضبط. هذه المرحلة تشكل المدرب الذي ستصبحه.",actions:['قم بتدريب 2-3 أشخاص على الأقل بانتظام بالالتزام والتناسق','سجل واستعرض جلسات التدريب الخاصة بك بانتظام','انضم أو أنشئ مجتمع تدريب الزملاء للمساءلة المتبادلة','اقرأ 3 كتب تدريب مهمة هذا الفصل']},{num:3,icon:'⚙️',title:'المدرب',range:[60,79],traits:['تطوير الآخرين بمهارة','التدريب بثقة وسهولة','خلق تأثير قابل للقياس','تحسين منهجك الفريد'],desc:"أنت مدرب قادر ومؤثر. الناس ينمون بحقيقة تحت رعايتك وإرشادك. الآن ركز على تعميق حرفتك وشحذ هويتك والتحضير لتضاعف ما تعلمته. عملك مهم — شرفه بالاستمرار في النمو.",actions:['طور فلسفة التدريب الشخصية الخاصة بك في الكتابة','قيادة مجموعة تدريب أو فريق في منظمتك','ابدأ بتدريب وتطوير المدربين الناشئين','انشر رؤاك ووجهات نظرك في التدريب']},{num:4,icon:'🚀',title:'المضاعِف',range:[80,100],traits:['بناء المدربين الذين يبنون المدربين','إنشاء الأنظمة والثقافات','التركيز على الإرث والتأثير','تدريب المدربين'],desc:"أنت تعمل على أعلى مستوى — بناء المدربين الذين يبنون المدربين. تركيزك الآن هو الأنظمة والثقافة والتحول التنظيمي والإرث. احم تأثيرك بالبقاء متأصلاً والاستمرار في نموك الشخصي وعدم فقدان التواضع أبداً.",actions:['صمم برنامج تطوير وشهادة مدرب كامل','رشح 3+ مدربين بنية واستثمار استراتيجي','أنشئ أدوات وعمليات وموارد تدريب قابلة للتكرار','وثّق إرثك في التدريب للأجيال القادمة']}],
+    dev_plan:{purpose:{title:'وضوح الغرض والدعوة',practice:'مراجعة أسبوعية للغرض واليوميات',action:'اكتب وحسّن بيان دعوة التدريب الشخصية الخاصة بك',daily:'ابدأ كل يوم بإعادة الاتصال بسبب أعمق'},identity:{title:'تثبيت الهوية',practice:'تمرين التأكيد اليومي والانعكاس',action:'حدد واكتب 3 بيانات هوية أساسية تعرّفك',daily:'ابدأ كل جلسة تدريب من مكان هوية مستقرة'},physical:{title:'إدارة الطاقة البدنية',practice:'الحركة اليومية بالإضافة إلى انضباط النوم المتسق',action:'أنشئ جدول إدارة طاقة أسبوعي مفصل',daily:'تتبع مستويات طاقتك واضبط حمل التدريب الخاص بك وفقاً لذلك'},emotional:{title:'تطوير الذكاء العاطفي',practice:'توقف قبل رد الفعل؛ الوعي العاطفي اليومي',action:'تعلم وتطبيق إطار عمل الذكاء العاطفي RULER',daily:'سمّ حالتك العاطفية قبل كل جلسة تدريب'},relationships:{title:'عمق العلاقة والاستثمار',practice:'وقت الاتصال المقصود بما يتجاوز الجلسات الرسمية',action:'استثمر بعمق في 3 علاقات تدريب رئيسية هذا الربع',daily:'أرسل رسالة تشجيع واحدة لشخص تقوم بتدريبه'},skills:{title:'إتقان مهارات التدريب الأساسية',practice:'سجل واستعرض جلسة تدريب واحدة أسبوعياً',action:'تدرب على طرح 5 أسئلة قوية بقصد في كل جلسة',daily:"تأمل: هل استمعت أكثر مما تحدثت اليوم؟"},leadership:{title:'تطوير قدرة القيادة',practice:'قيادة نفسك قبل قيادة الآخرين',action:'حدد وطور 2 قادة محتملين في دائرتك',daily:'اتخذ قرار قيادة واحد شجاع كل يوم'},spiritual:{title:'تجديد الحياة الداخلية والحيوية',practice:'ممارسة السكون والانعكاس اليومي',action:'أنشئ إيقاع متسق من التجديد الروحي والصلاة',daily:'ابدأ وأنهِ كل يوم بممارسة تأريض وتركيز'}},
+    trainer_activities:[{title:'🪞 لحظة المرآة',duration:'20 دقيقة',desc:'يكتب المشاركون بيان هوية التدريب الحالي دون مساعدة. مشاركة في أزواج. إعادة الكتابة بعد المدخلات التعليمية. مقارنة الإصدارات قبل وبعد. مناقشة النمو في الوضوح والاقتناع.'},{title:'🎡 تجول العجلة',duration:'30 دقيقة',desc:'يكمل المشاركون عجلة النمو ذات 8 أبعاد بصرياً على الورق. التجول في الغرفة لفحص عجلات الآخرين. تحديد الأنماط ونقاط القوة المشتركة ومجالات النمو المشتركة في المجموعة.'},{title:'📖 رسالة المدرب من المستقبل',duration:'25 دقيقة',desc:'يكتب كل مشارك رسالة من مستقبلهم (بعد 5 سنوات) إلى أنفسهم الحاليين. ماذا سيقولون؟ ما التحذيرات؟ ما التشجيع؟ مشاركة في ثلاثيات.'},{title:'🤝 ثلاثيات التطوير',duration:'45 دقيقة',desc:'مجموعات من ثلاثة: مدرب ومتدرب ومراقب. إجراء محادثة تدريب لمدة 10 دقائق. يقدم المراقب تغذية راجعة منظمة. تدوير الأدوار. مناقشة الرؤى.'},{title:'🧗 تحديد المستوى',duration:'20 دقيقة',desc:'يقيم المشاركون مستوى تطورهم بصدق. مقابلة شريك حول الأسباب. تحدي بعضهم البعض حول المستويات الطموحة مقابل الفعلية. مناقشة الفجوة.'},{title:'🚀 جلسة رؤية التضاعف',duration:'20 دقيقة',desc:'إذا قمت بتطوير 3 مدربين بنية هذا العام — من سيكونون؟ ماذا سيتطلب منك؟ ارسم خطة تضاعف أساسية. شارك الالتزامات مع شريك.'}],
+    discussion_questions:['ما الفرق الحقيقي بين شخص يدرب وشخص هو مدرب؟ أين أنت على هذا الطيف؟','أي من الأبعاد 8 فاجأك أكثر؟ لماذا؟ ماذا يكشف هذا؟','ما الاعتقاد عن نفسك كمدرب الذي قد يعيقك بصمت عن مستواك التالي؟','من شكل هويتك كمدرب بعمق؟ كيف فعل ذلك؟','إذا توقفت عن التدريب غداً، ما الذي سيكون مفقوداً حقاً في العالم؟','كيف يبدو المدرب الذي أهمل حياته الداخلية؟ هل رأيت هذا؟ ما الثمن؟','كيف تؤثر الحالة البدنية للمدرب مباشرة على الأشخاص الذين يطورهم؟','ما التكلفة الحقيقية لمدرب لم يعمل بعمق على ذكائه العاطفي؟','ماذا يتطلب حقاً منك للانتقال من كونك "مدرباً" إلى كونك "مضاعفاً"؟','ما الالتزام الوحيد الذي ستقطعه بعد اليوم ولم يكن لديك قبل هذا التقييم؟'],
+    workshop_flow:[{time:'8:30 ص',dur:'30 دقيقة',title:'الترحيب والتأطير',desc:'كسر الجليد. قصة افتتاحية عن تحول المدرب. التأطير: نحن نطور أشخاصاً كاملين اليوم، ليس فقط تعليم مهارات التدريب.'},{time:'9:00 ص',dur:'45 دقيقة',title:'تقييم هوية المدرب',desc:'إكمال تقييم الهوية. تدريس مفاهيم الهوية. نشاط لحظة المرآة في أزواج.'},{time:'9:45 ص',dur:'60 دقيقة',title:'عجلة النمو الشامل',desc:'إكمال جميع الأبعاد 8. نشاط تجول العجلة. مناقشة جماعية للأنماط.'},{time:'10:45 ص',dur:'15 دقيقة',title:'استراحة',desc:'انتقال مقصود. تشجيع المشي والتأمل واليوميات.'},{time:'11:00 ص',dur:'45 دقيقة',title:'مستويات تطوير المدرب',desc:'تدريس 4 مستويات. نشاط تحديد المستوى. مناقشة مجموعات صغيرة.'},{time:'11:45 ص',dur:'30 دقيقة',title:'مجلة اكتشاف الذات',desc:'وقت تأمل فردي. تشغيل موسيقى تأملية لطيفة. لا تتعجل في هذا.'},{time:'12:15 م',dur:'60 دقيقة',title:'غداء',desc:'تشجيع المحادثات حول النمو. المدرب يتجول ويستمع ويتعلم.'},{time:'1:15 م',dur:'45 دقيقة',title:'خطة التطوير الشخصي',desc:'بناء خطط 90 يوماً. إقران شركاء المساءلة للمتابعة.'},{time:'2:00 م',dur:'45 دقيقة',title:'تأمل مهارات التدريب',desc:'تقييم المهارات. نشاط ممارسة ثلاثيات التطوير.'},{time:'2:45 م',dur:'30 دقيقة',title:'رؤية التضاعف',desc:'نشاط التضاعف. من ستطور؟ ارسم خطتك.'},{time:'3:15 م',dur:'30 دقيقة',title:'الالتزام والاختتام',desc:'مراجعة التقرير. التزامات عامة. البركة والتوديع.'}]
+  }
+};
+
+function t(path){const keys=path.split('.');let val=TRANSLATIONS[STATE.lang];for(let k of keys){if(val)val=val[k];}return val||path}
+function switchLanguage(lang){STATE.lang=lang;document.documentElement.lang=lang;document.documentElement.setAttribute('lang',lang);updateLanguageUI();saveProgress();updateAllText();}
+function updateLanguageUI(){document.getElementById('lang-en-btn').classList.toggle('active',STATE.lang==='en');document.getElementById('lang-ar-btn').classList.toggle('active',STATE.lang==='ar');}
+function updateAllText(){
+  // Document title
+  document.title=t('common.pageTitle');
+  // Nav
+  document.querySelector('.nav-logo').textContent=t('nav.logo');
+  // Nav tooltips
+  const langEnBtn=document.getElementById('lang-en-btn');
+  if(langEnBtn)langEnBtn.title=t('nav.langEn');
+  const langArBtn=document.getElementById('lang-ar-btn');
+  if(langArBtn)langArBtn.title=t('nav.langAr');
+  const themeBtn=Array.from(document.querySelectorAll('.nav-btn')).find(b=>b.textContent.includes('🌙')||b.innerText.includes('🌙'));
+  if(themeBtn){themeBtn.textContent=t('nav.theme');themeBtn.title=t('nav.themeTitle');}
+  const saveBtn=Array.from(document.querySelectorAll('.nav-btn')).find(b=>b.textContent.includes('💾'));
+  if(saveBtn){saveBtn.textContent=t('nav.save');saveBtn.title=t('nav.saveTitle');}
+  const resetBtn=Array.from(document.querySelectorAll('.nav-btn')).find(b=>b.textContent.includes('↺'));
+  if(resetBtn){resetBtn.textContent=t('nav.reset');resetBtn.title=t('nav.resetTitle');}
+  // Welcome
+  const welcomeLabel=document.querySelector('#section-welcome .label-sm');
+  if(welcomeLabel)welcomeLabel.textContent=t('welcome.label');
+  const welcomeTitle=document.querySelector('#section-welcome h1');
+  if(welcomeTitle){
+    welcomeTitle.innerHTML=t('welcome.title')+'<br><span class="line2">'+t('welcome.subtitle')+'</span>';
+  }
+  const welcomeSubtitle=document.querySelector('#section-welcome .hero-subtitle');
+  if(welcomeSubtitle)welcomeSubtitle.textContent=t('welcome.subtitle');
+  const welcomeDesc=document.querySelector('#section-welcome .hero-desc');
+  if(welcomeDesc)welcomeDesc.textContent=t('welcome.desc');
+  const startBtn=document.querySelector('#section-welcome .btn-primary');
+  if(startBtn)startBtn.innerHTML=`${t('welcome.btn')} <span>→</span>`;
+  const nameInput=document.getElementById('coach-name');
+  if(nameInput)nameInput.placeholder=t('welcome.namePlaceholder');
+  const nameLabel=document.getElementById('welcome-name-label');
+  if(nameLabel)nameLabel.textContent=t('welcome.nameLab');
+  // Pillars
+  const pillars=document.querySelector('.pillars');
+  if(pillars){
+    pillars.innerHTML=t('pillars').map(p=>`<span class="pillar">${p}</span>`).join('');
+  }
+  // Identity section
+  const idLabel=document.querySelector('#section-identity .label-sm');
+  if(idLabel)idLabel.textContent=t('identity.label');
+  const idTitle=document.querySelector('#section-identity h2');
+  if(idTitle)idTitle.innerHTML=t('identity.title');
+  const idDesc=document.querySelector('#section-identity .section-header p');
+  if(idDesc)idDesc.textContent=t('identity.desc');
+  // Wheel section
+  const whLabel=document.querySelector('#section-wheel .label-sm');
+  if(whLabel)whLabel.textContent=t('wheel.label');
+  const whTitle=document.querySelector('#section-wheel h2');
+  if(whTitle)whTitle.innerHTML=t('wheel.title');
+  const whDesc=document.querySelector('#section-wheel .section-header p');
+  if(whDesc)whDesc.textContent=t('wheel.desc');
+  const whH4Strength=document.getElementById('wheel-h4-strength');
+  if(whH4Strength)whH4Strength.textContent=t('wheel.power');
+  const whH4Growth=document.getElementById('wheel-h4-growth');
+  if(whH4Growth)whH4Growth.textContent=t('wheel.growth');
+  // Level section
+  const lvLabel=document.querySelector('#section-level .label-sm');
+  if(lvLabel)lvLabel.textContent=t('level.label');
+  const lvTitle=document.querySelector('#section-level h2');
+  if(lvTitle)lvTitle.innerHTML=t('level.title');
+  const lvDesc=document.querySelector('#section-level .section-header p');
+  if(lvDesc)lvDesc.textContent=t('level.desc');
+  // Journal section
+  const jLabel=document.querySelector('#section-journal .label-sm');
+  if(jLabel)jLabel.textContent=t('journal.label');
+  const jTitle=document.querySelector('#section-journal h2');
+  if(jTitle)jTitle.innerHTML=t('journal.title');
+  const jDesc=document.querySelector('#section-journal .section-header p');
+  if(jDesc)jDesc.textContent=t('journal.desc');
+  ['j1','j2','j3','j4','j5'].forEach(id=>{
+    const el=document.getElementById(id);
+    if(el){const lbl=el.previousElementSibling;if(lbl)lbl.textContent=t('journal.'+id);el.placeholder=t('journal.'+id+'Placeholder');}
+  });
+  // Plan section
+  const plLabel=document.querySelector('#section-plan .label-sm');
+  if(plLabel)plLabel.textContent=t('plan.label');
+  const plTitle=document.querySelector('#section-plan h2');
+  if(plTitle)plTitle.innerHTML=t('plan.title');
+  const plDesc=document.querySelector('#section-plan .section-header p');
+  if(plDesc)plDesc.textContent=t('plan.desc');
+  // Skills section
+  const skLabel=document.querySelector('#section-skills .label-sm');
+  if(skLabel)skLabel.textContent=t('skills.label');
+  const skTitle=document.querySelector('#section-skills h2');
+  if(skTitle)skTitle.innerHTML=t('skills.title');
+  const skDesc=document.querySelector('#section-skills .section-header p');
+  if(skDesc)skDesc.textContent=t('skills.desc');
+  const skScoreTitle=document.getElementById('skills-score-title');
+  if(skScoreTitle)skScoreTitle.textContent=t('skills.scoreTitle');
+  // Trainer section
+  const trLabel=document.querySelector('#section-trainer .label-sm');
+  if(trLabel)trLabel.textContent=t('trainer.label');
+  const trTitle=document.querySelector('#section-trainer h2');
+  if(trTitle)trTitle.innerHTML=t('trainer.title');
+  const trDesc=document.querySelector('#section-trainer .section-header p');
+  if(trDesc)trDesc.textContent=t('trainer.desc');
+  // Trainer h4 headers
+  const trH4Disc=document.getElementById('trainer-h4-discussion');
+  if(trH4Disc)trH4Disc.textContent=t('trainer.facilitation');
+  const trH4Flow=document.getElementById('trainer-h4-flow');
+  if(trH4Flow)trH4Flow.textContent=t('trainer.workshop');
+  // Report section
+  const rpLabel=document.querySelector('#section-report .label-sm');
+  if(rpLabel)rpLabel.textContent=t('report.title');
+  const rpTitle=document.querySelector('#section-report h2');
+  if(rpTitle)rpTitle.innerHTML=t('report.profile');
+  // Report h4 headers
+  const rpH4Wheel=document.getElementById('report-h4-wheel');
+  if(rpH4Wheel)rpH4Wheel.textContent=t('report.growthWheelLabel');
+  const rpH4Strengths=document.getElementById('report-h4-strengths');
+  if(rpH4Strengths)rpH4Strengths.textContent=t('report.strengths');
+  const rpH4Growth=document.getElementById('report-h4-growth');
+  if(rpH4Growth)rpH4Growth.textContent=t('report.growth');
+  const rpH4Journal=document.getElementById('report-h4-journal');
+  if(rpH4Journal)rpH4Journal.textContent=t('report.journal');
+  const rpH4Plan=document.getElementById('report-h4-plan');
+  if(rpH4Plan)rpH4Plan.textContent=t('report.plan');
+  const rpH4Next=document.getElementById('report-h4-nextsteps');
+  if(rpH4Next)rpH4Next.textContent=t('report.nextSteps');
+  // Trainer tabs + content
+  const tabs=document.querySelectorAll('.trainer-tab');
+  if(tabs.length>=4){tabs[0].textContent=t('trainer.objectives');tabs[1].textContent=t('trainer.activities');tabs[2].textContent=t('trainer.discussion');tabs[3].textContent=t('trainer.flow');}
+  const objPanel=document.getElementById('t-objectives');
+  if(objPanel){
+    const headers=objPanel.querySelectorAll('h4');
+    if(headers.length>=2){headers[0].textContent=t('trainer.learningObj');headers[1].textContent=t('trainer.practices');}
+    const lists=objPanel.querySelectorAll('.plan-actions');
+    if(lists.length>=2){
+      const ol=t('trainer.objectivesList');
+      lists[0].innerHTML=ol.map(item=>`<li>${item}</li>`).join('');
+      const pl=t('trainer.practicesList');
+      lists[1].innerHTML=pl.map(item=>`<li>${item}</li>`).join('');
+    }
+  }
+  // Update score labels
+  document.querySelectorAll('.score-max').forEach(el=>{
+    if(el.textContent.includes('/100')||el.textContent.includes('/۱۰۰'))el.textContent=t('identity.scoreNum');
+  });
+  // Update wheel panel buttons
+  const wheelChooseBtn=document.getElementById('wheel-choose-btn');
+  if(wheelChooseBtn)wheelChooseBtn.textContent=t('wheel.chooseBtn');
+  const wheelSaveBtn=document.getElementById('wheel-save-btn');
+  if(wheelSaveBtn)wheelSaveBtn.textContent=t('wheel.saveBtn');
+  // Rebuild dynamic content
+  buildIdentityQuestions();
+  if(STATE.completedDimensions.size>0)buildDimensionSelector();
+  if(STATE.coachLevel)buildLevelCards();
+  buildSkillsQuestions();
+  const currentSection=SECTIONS.find(s=>document.getElementById(s)?.classList.contains('active'));
+  if(currentSection==='section-plan')buildPlan();
+  if(currentSection==='section-trainer')buildTrainerContent();
+  if(currentSection==='section-report')buildReport();
+  // Update all buttons
+  document.querySelectorAll('.btn-row button').forEach(btn=>{
+    const oc=(btn.getAttribute('onclick')||'');
+    const isPrimary=btn.classList.contains('btn-primary');
+    const isSecondary=btn.classList.contains('btn-secondary');
+    if(oc.includes('submitIdentity'))btn.textContent=t('identity.calcBtn');
+    else if(oc.includes('saveJournal'))btn.textContent=t('journal.saveBtn');
+    else if(oc.includes('submitSkills'))btn.textContent=t('skills.calcBtn');
+    else if(oc.includes('exportPDF'))btn.innerHTML=t('report.exportBtn');
+    else if(oc.includes("window.print"))btn.innerHTML=t('report.printBtn');
+    else if(btn.id==='next-to-wheel')btn.innerHTML=t('identity.contBtn');
+    else if(btn.id==='next-to-trainer')btn.innerHTML=t('skills.contBtn');
+    else if(isSecondary && oc.includes("goTo('section-wheel')"))btn.innerHTML=t('buttons.back');
+    else if(isPrimary && oc.includes("goTo('section-level')"))btn.innerHTML=t('wheel.contBtn');
+    else if(isSecondary && oc.includes("goTo('section-level')"))btn.innerHTML=t('buttons.back');
+    else if(isPrimary && oc.includes("goTo('section-journal')"))btn.innerHTML=t('level.contBtn');
+    else if(isSecondary && oc.includes("goTo('section-journal')"))btn.innerHTML=t('buttons.back');
+    else if(isPrimary && oc.includes("goTo('section-plan')"))btn.innerHTML=t('plan.contBtn');
+    else if(isSecondary && oc.includes("goTo('section-plan')"))btn.innerHTML=t('buttons.back');
+    else if(isPrimary && oc.includes("goTo('section-skills')"))btn.innerHTML=t('skills.contBtn');
+    else if(isSecondary && oc.includes("goTo('section-skills')"))btn.innerHTML=t('buttons.back');
+    else if(isPrimary && oc.includes("goTo('section-trainer')"))btn.innerHTML=t('trainer.contBtn');
+    else if(isSecondary && oc.includes("goTo('section-trainer')"))btn.innerHTML=t('buttons.back');
+    else if(isSecondary && oc.includes("goTo('section-identity')"))btn.innerHTML=t('buttons.back');
+    else if(isSecondary && oc.includes("goTo('section-welcome')"))btn.innerHTML=t('buttons.back');
+  });
+}
+
+let radarChartInstance=null,reportRadarInstance=null;
+
+function goTo(sectionId){
+  SECTIONS.forEach(s=>{const el=document.getElementById(s);if(el)el.classList.remove('active')});
+  const target=document.getElementById(sectionId);
+  if(target){target.classList.add('active');window.scrollTo(0,0)}
+  updateProgress(sectionId);updateStepIndicators(sectionId);
+  if(sectionId==='section-wheel'){buildDimensionSelector();updateWheelAnalysis();if(STATE.completedDimensions.size>0)updateRadarChart()}
+  if(sectionId==='section-level')buildLevelCards();
+  if(sectionId==='section-plan')buildPlan();
+  if(sectionId==='section-skills')buildSkillsQuestions();
+  if(sectionId==='section-trainer')buildTrainerContent();
+  if(sectionId==='section-journal')loadJournal();
+  if(sectionId==='section-report')buildReport();
+}
+
+function updateProgress(sectionId){
+  const idx=SECTIONS.indexOf(sectionId);
+  const pct=idx<0?0:Math.round((idx/(SECTIONS.length-1))*100);
+  document.getElementById('progress-bar').style.width=pct+'%';
+}
+
+function updateStepIndicators(sectionId){
+  const idx=SECTIONS.indexOf(sectionId);
+  for(let i=2;i<=8;i++){
+    const el=document.getElementById('steps-'+i);
+    if(!el)continue;
+    el.innerHTML=SECTIONS.slice(1,9).map((s,j)=>{
+      const lineClass=j<idx-1?'done':'';
+      const dotClass=j<idx-1?'done':j===idx-1?'current':'';
+      return(j>0?`<div class="step-line ${lineClass}"></div>`:'')+`<div class="step-dot ${dotClass}"></div>`;
+    }).join('');
+  }
+}
+
+function startJourney(){
+  const n=document.getElementById('coach-name').value.trim();
+  if(!n){showToast(t('common.toastEnterName'));return}
+  STATE.name=n;saveProgress();buildIdentityQuestions();goTo('section-identity');
+}
+
+function buildIdentityQuestions(){
+  const c=document.getElementById('identity-questions');
+  const qs=t('identity_questions');
+  c.innerHTML=qs.map((q,i)=>`
+    <div class="question-block">
+      <p class="question-text">${i+1}. ${q}</p>
+      <div class="rating-row">
+        <span class="rating-label">${t('identity.notAtAll')}</span>
+        <div class="rating-dots" id="id-dots-${i}">${[1,2,3,4,5,6,7,8,9,10].map(n=>`<div class="dot ${STATE.identityAnswers[i]==n?'selected':''}" onclick="selectDot('id-dots-${i}',${n},'identity',${i})" data-val="${n}">${n}</div>`).join('')}</div>
+        <span class="rating-label right">${t('identity.completely')}</span>
+      </div>
+    </div>`).join('');
+}
+
+function selectDot(containerId,val,type,qi){
+  const c=document.getElementById(containerId);
+  c.querySelectorAll('.dot').forEach(d=>d.classList.remove('selected'));
+  const ch=c.querySelector(`[data-val="${val}"]`);if(ch)ch.classList.add('selected');
+  if(type==='identity')STATE.identityAnswers[qi]=val;
+  if(type==='skills')STATE.skillsAnswers[qi]=val;
+  if(type==='wheel'){
+    if(!STATE.wheelAnswers[STATE._activeDim])STATE.wheelAnswers[STATE._activeDim]={};
+    STATE.wheelAnswers[STATE._activeDim][qi]=val;
+  }
+}
+
+function submitIdentity(){
+  const answered=Object.keys(STATE.identityAnswers).length;
+  const iq=t('identity_questions');
+  if(answered<iq.length){showToast(`${t('common.toastAnswerAll')} (${iq.length-answered} ${t('common.remaining')})`);return}
+  const total=Object.values(STATE.identityAnswers).reduce((a,b)=>a+b,0);
+  const score=Math.round((total/(iq.length*10))*100);
+  STATE.identityScore=score;
+  document.getElementById('identity-result').style.display='block';
+  document.getElementById('identity-score-num').textContent=score;
+  document.getElementById('identity-fill').style.strokeDashoffset=314-(314*score/100);
+  let level,badge,desc;
+  if(score<50){level=t('identity.low');badge=`<span class="result-badge badge-low">${t('identity.lowBadge')}</span>`;desc=t('identity.lowDesc')}
+  else if(score<75){level=t('identity.mid');badge=`<span class="result-badge badge-mid">${t('identity.midBadge')}</span>`;desc=t('identity.midDesc')}
+  else{level=t('identity.high');badge=`<span class="result-badge badge-high">${t('identity.highBadge')}</span>`;desc=t('identity.highDesc')}
+  document.getElementById('identity-level-title').textContent=level;
+  document.getElementById('identity-badge').innerHTML=badge;
+  document.getElementById('identity-desc').textContent=desc;
+  document.getElementById('next-to-wheel').style.display='inline-flex';
+  saveProgress();showToast(`${t('common.toastIdentityScore')} ${score}/100 ✦`);
+}
+
+function buildDimensionSelector(){
+  const c=document.getElementById('dimension-selector');
+  const dims=t('dimensions');
+  c.innerHTML=dims.map(d=>`
+    <div class="dimension-card ${STATE.completedDimensions.has(d.id)?'active':''}" onclick="openDimension('${d.id}')">
+      <div class="dim-header">
+        <div class="dim-icon">${d.icon}</div>
+        <div class="dim-header-text"><h4>${d.name}</h4><div class="dim-label">${STATE.completedDimensions.has(d.id)?t('wheel.complete'):t('wheel.dimLabel')}</div></div>
+        <div style="margin-left:auto;font-size:1.1rem;color:var(--gold);">${STATE.completedDimensions.has(d.id)?'✓':'→'}</div>
+      </div>
+      <div class="dim-score-bar"><div class="dim-score-fill" style="width:${(STATE.wheelScores[d.id]||0)/10*100}%"></div></div>
+      <div class="dim-label" style="margin-top:10px;">${STATE.wheelScores[d.id]?t('wheel.score')+' '+STATE.wheelScores[d.id]+'/10':t('wheel.notAssessed')}</div>
+    </div>`).join('');
+}
+
+function openDimension(id){
+  STATE._activeDim=id;
+  const dims=t('dimensions');
+  const dim=dims.find(d=>d.id===id);if(!dim)return;
+  document.getElementById('wheel-questions-panel').style.display='block';
+  document.getElementById('wheel-dim-header').innerHTML=`<div class="dim-icon">${dim.icon}</div><div><h3 style="margin:0;">${dim.name}</h3><span class="label-sm">${t('wheel.rateLabel')}</span></div>`;
+  const saved=STATE.wheelAnswers[id]||{};
+  if(!STATE.wheelAnswers[id])STATE.wheelAnswers[id]={};
+  document.getElementById('wheel-questions').innerHTML=dim.questions.map((q,i)=>`
+    <div class="question-block">
+      <p class="question-text">${i+1}. ${q}</p>
+      <div class="rating-row">
+        <span class="rating-label">${t('wheel.never')}</span>
+        <div class="rating-dots" id="wh-dots-${i}">${[1,2,3,4,5,6,7,8,9,10].map(n=>`<div class="dot ${saved[i]==n?'selected':''}" onclick="selectDot('wh-dots-${i}',${n},'wheel',${i})" data-val="${n}">${n}</div>`).join('')}</div>
+        <span class="rating-label right">${t('wheel.always')}</span>
+      </div>
+    </div>`).join('');
+  document.getElementById('wheel-q-card').scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+
+function closeDimPanel(){document.getElementById('wheel-questions-panel').style.display='none';STATE._activeDim=null}
+
+function saveDimension(){
+  const id=STATE._activeDim;if(!id)return;
+  const dims=t('dimensions');
+  const dim=dims.find(d=>d.id===id);
+  const answers=STATE.wheelAnswers[id]||{};
+  if(Object.keys(answers).length<dim.questions.length){showToast(`${t('common.toastAnswerAll')}`);return}
+  const total=Object.values(answers).reduce((a,b)=>a+b,0);
+  const avg=+(total/dim.questions.length).toFixed(1);
+  STATE.wheelScores[id]=avg;STATE.completedDimensions.add(id);
+  buildDimensionSelector();closeDimPanel();updateRadarChart();updateWheelAnalysis();saveProgress();
+  showToast(`${dim.name} ${t('common.toastDimSaved')} ${avg}/10`);
+  if(STATE.completedDimensions.size===dims.length)showToast(t('common.toastAllComplete'));
+}
+
+function updateRadarChart(){
+  if(STATE.completedDimensions.size===0)return;
+  const dims=t('dimensions');
+  document.getElementById('wheel-chart-container').style.display='block';
+  const ctx=document.getElementById('radarChart').getContext('2d');
+  if(radarChartInstance)radarChartInstance.destroy();
+  const isDark=document.documentElement.getAttribute('data-theme')==='dark';
+  const gc=isDark?'rgba(248,243,235,0.1)':'rgba(26,20,16,0.08)';
+  const lc=isDark?'rgba(248,243,235,0.7)':'rgba(26,20,16,0.6)';
+  radarChartInstance=new Chart(ctx,{type:'radar',data:{labels:dims.map(d=>d.name),datasets:[{label:STATE.name||t('report.scores'),data:dims.map(d=>STATE.wheelScores[d.id]||0),backgroundColor:'rgba(201,168,76,0.12)',borderColor:'#C9A84C',pointBackgroundColor:'#9B7A2E',pointBorderColor:'#E8CB7A',pointRadius:5,borderWidth:2}]},options:{responsive:true,scales:{r:{min:0,max:10,ticks:{stepSize:2,color:lc,backdropColor:'transparent'},grid:{color:gc},angleLines:{color:gc},pointLabels:{font:{size:11,family:'DM Sans'},color:lc}}},plugins:{legend:{display:false}}}});
+}
+
+function updateWheelAnalysis(){
+  if(STATE.completedDimensions.size===0)return;
+  const dims=t('dimensions');
+  document.getElementById('wheel-analysis').style.display='block';
+  const sorted=dims.filter(d=>STATE.wheelScores[d.id]!=null).sort((a,b)=>STATE.wheelScores[b.id]-STATE.wheelScores[a.id]);
+  document.getElementById('strength-tags').innerHTML=sorted.slice(0,3).map(d=>`<span class="tag-strength">${d.icon} ${d.name} (${STATE.wheelScores[d.id]})</span>`).join('');
+  document.getElementById('growth-tags').innerHTML=[...sorted].reverse().slice(0,3).map(d=>`<span class="tag-growth">${d.icon} ${d.name} (${STATE.wheelScores[d.id]})</span>`).join('');
+}
+
+function buildLevelCards(){
+  const levs=t('coach_levels');
+  const avgW=STATE.completedDimensions.size>0?Object.values(STATE.wheelScores).reduce((a,b)=>a+b,0)/STATE.completedDimensions.size*10:0;
+  const combined=(STATE.identityScore+avgW)/2;
+  STATE.coachLevel=levs.find(l=>combined>=l.range[0]&&combined<=l.range[1])?.num||1;
+  document.getElementById('levels-row').innerHTML=levs.map(l=>`
+    <div class="level-card ${STATE.coachLevel===l.num?'current':''}">
+      ${STATE.coachLevel===l.num?'<div class="current-marker">'+t('level.you')+'</div>':''}
+      <div class="level-badge">${l.icon}</div>
+      <div class="label-sm" style="margin-bottom:10px;">${t('level.levelLabel')} ${l.num}</div>
+      <h4>${l.title}</h4>
+      <div style="margin-top:14px;">${l.traits.map(t=>`<div style="font-size:.78rem;color:var(--ink-mid);padding:3px 0;">• ${t}</div>`).join('')}</div>
+    </div>`).join('');
+  const cur=levs.find(l=>l.num===STATE.coachLevel);
+  const det=document.getElementById('level-detail');det.style.display='block';
+  document.getElementById('level-detail-title').textContent=`${t('level.levelLabel')} ${cur.num}: ${cur.title}`;
+  document.getElementById('level-detail-desc').textContent=cur.desc;
+  document.getElementById('level-detail-actions').innerHTML=`<h4 style="margin-bottom:14px;">${t('level.recActions')}</h4><ul class="plan-actions">${cur.actions.map(a=>`<li>${a}</li>`).join('')}</ul>`;
+}
+
+function saveJournal(){
+  STATE.journalAnswers={j1:document.getElementById('j1').value,j2:document.getElementById('j2').value,j3:document.getElementById('j3').value,j4:document.getElementById('j4').value,j5:document.getElementById('j5').value};
+  saveProgress();showToast(t('common.toastProgressSaved'));goTo('section-plan');
+}
+
+function loadJournal(){
+  ['j1','j2','j3','j4','j5'].forEach(id=>{const el=document.getElementById(id);if(el&&STATE.journalAnswers[id])el.value=STATE.journalAnswers[id]});
+}
+
+function buildPlan(){
+  const dims=t('dimensions');
+  const dp=t('dev_plan');
+  const grow=dims.filter(d=>STATE.wheelScores[d.id]!=null).sort((a,b)=>STATE.wheelScores[a.id]-STATE.wheelScores[b.id]).slice(0,4);
+  if(grow.length===0){document.getElementById('plan-container').innerHTML='<div class="card" style="text-align:center;"><p>'+t('plan.goToWheel')+'</p><button class="btn-sm" style="margin-top:20px;" onclick="goTo(\'section-wheel\')">'+t('plan.goToWheelBtn')+'</button></div>';return}
+  const weeks=[{label:t('plan.week1'),focus:t('plan.focus1')},{label:t('plan.week2'),focus:t('plan.focus2')},{label:t('plan.week3'),focus:t('plan.focus3')}];
+  document.getElementById('plan-container').innerHTML=grow.map((dim,i)=>{
+    const p=dp[dim.id];const w=weeks[i%3];
+    return`<div class="plan-item"><div class="plan-header"><div class="plan-title"><h4>${dim.icon} ${p.title}</h4><div class="dim-label" style="margin-top:6px;">${t('plan.currentScore')} ${STATE.wheelScores[dim.id]}/10</div></div><span class="plan-days">${w.label}</span></div><ul class="plan-actions"><li><strong>${t('plan.focusLabel')}</strong> ${w.focus}</li><li><strong>${t('plan.practiceLabel')}</strong> ${p.practice}</li><li><strong>${t('plan.actionLabel')}</strong> ${p.action}</li><li><strong>${t('plan.dailyLabel')}</strong> ${p.daily}</li></ul></div>`;
+  }).join('');
+}
+
+function buildSkillsQuestions(){
+  const sq=t('skills_questions');
+  document.getElementById('skills-questions').innerHTML=sq.map((item,i)=>`
+    <div class="question-block">
+      <p class="question-text">${i+1}. ${item.q}</p>
+      <div class="rating-row">
+        <span class="rating-label">${t('skills.rarely')}</span>
+        <div class="rating-dots" id="sk-dots-${i}">${[1,2,3,4,5,6,7,8,9,10].map(n=>`<div class="dot ${STATE.skillsAnswers[i]==n?'selected':''}" onclick="selectDot('sk-dots-${i}',${n},'skills',${i})" data-val="${n}">${n}</div>`).join('')}</div>
+        <span class="rating-label right">${t('skills.consistently')}</span>
+      </div>
+    </div>`).join('');
+}
+
+function submitSkills(){
+  const sq=t('skills_questions');
+  const answered=Object.keys(STATE.skillsAnswers).length;
+  if(answered<sq.length){showToast(`${t('common.toastAnswerAll')}`);return}
+  const total=Object.values(STATE.skillsAnswers).reduce((a,b)=>a+b,0);
+  const score=Math.round((total/(sq.length*10))*100);
+  STATE.skillsScore=score;
+  document.getElementById('skills-result').style.display='block';
+  document.getElementById('skills-score-num').textContent=score;
+  document.getElementById('skills-fill').style.strokeDashoffset=314-(314*score/100);
+  let title,desc,badges;
+  if(score<50){title=t('skills.developing');desc=t('skills.developingDesc');badges=t('skills.badgesLow')}
+  else if(score<70){title=t('skills.capable');desc=t('skills.capableDesc');badges=t('skills.badgesMid')}
+  else if(score<85){title=t('skills.effective');desc=t('skills.effectiveDesc');badges=t('skills.badgesHigh')}
+  else{title=t('skills.master');desc=t('skills.masterDesc');badges=t('skills.badgesMaster')}
+  document.getElementById('skills-level-title').textContent=title;
+  document.getElementById('skills-desc').textContent=desc;
+  document.getElementById('skills-badges').innerHTML=badges.map(b=>`<span class="tag-strength">${b}</span>`).join('');
+  document.getElementById('next-to-trainer').style.display='inline-flex';
+  saveProgress();showToast(`${t('common.toastIdentityScore')} ${score}/100 🎯`);
+}
+
+function buildTrainerContent(){
+  const activities=t('trainer_activities');
+  const dq=t('discussion_questions');
+  const wf=t('workshop_flow');
+  document.getElementById('trainer-activities-list').innerHTML=activities.map(a=>`<div class="plan-item"><div class="plan-header"><h4>${a.title}</h4><span class="plan-days">${a.duration}</span></div><p style="font-size:.93rem;margin:0;">${a.desc}</p></div>`).join('');
+  const tip=t('trainer.tip');
+  const tipText=t('trainer.tipText');
+  document.getElementById('discussion-q-list').innerHTML=dq.map((q,i)=>`<div class="accordion-item"><button class="accordion-trigger" onclick="toggleAccordion(this)"><span>${i+1}. ${q}</span><span class="arrow">▼</span></button><div class="accordion-body"><p style="font-size:.92rem;color:var(--ink-mid);line-height:1.8;margin:0;"><em>${tip}:</em> ${tipText}</p></div></div>`).join('');
+  document.getElementById('workshop-flow').innerHTML=`<table style="width:100%;border-collapse:collapse;"><thead><tr>${[t('trainer.tableTime'),t('trainer.tableDuration'),t('trainer.tableSession'),t('trainer.tableDescription')].map(h=>`<th style="text-align:left;padding:10px 14px;font-size:.8rem;color:var(--gold-dark);border-bottom:2.5px solid var(--gold);font-weight:700;">${h}</th>`).join('')}</tr></thead><tbody>${wf.map((row,i)=>`<tr style="background:${i%2===0?'rgba(201,168,76,.04)':'transparent'};"><td style="padding:12px 14px;font-size:.82rem;font-weight:700;color:var(--ink);white-space:nowrap;">${row.time}</td><td style="padding:12px 14px;font-size:.82rem;color:var(--gold-dark);">${row.dur}</td><td style="padding:12px 14px;font-size:.88rem;font-weight:600;color:var(--ink);">${row.title}</td><td style="padding:12px 14px;font-size:.82rem;color:var(--ink-mid);">${row.desc}</td></tr>`).join('')}</tbody></table>`;
+}
+
+function openTrainerTab(btn,panelId){
+  document.querySelectorAll('.trainer-tab').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('.trainer-panel').forEach(p=>p.classList.remove('active'));
+  btn.classList.add('active');document.getElementById(panelId).classList.add('active');
+}
+
+function toggleAccordion(trigger){trigger.closest('.accordion-item').classList.toggle('open')}
+
+function buildReport(){
+  const dims=t('dimensions');
+  const levs=t('coach_levels');
+  const dp=t('dev_plan');
+  document.getElementById('report-name').textContent=STATE.name||t('pdf.name');
+  document.getElementById('report-date').textContent=t('report.datePrefix')+' '+new Date().toLocaleDateString(STATE.lang==='ar'?'ar-SA':'en-US',{year:'numeric',month:'long',day:'numeric'});
+  const level=levs.find(l=>l.num===STATE.coachLevel)||levs[0];
+  document.getElementById('report-level-badge').innerHTML=`<div class="result-badge" style="background:rgba(201,168,76,.18);color:var(--gold-light);border:1px solid rgba(201,168,76,.35);font-size:1rem;padding:14px 28px;">${level.icon} ${t('level.levelLabel')} ${level.num}: ${level.title}</div>`;
+  const avgW=STATE.completedDimensions.size>0?(Object.values(STATE.wheelScores).reduce((a,b)=>a+b,0)/STATE.completedDimensions.size).toFixed(1):'—';
+  document.getElementById('report-scores-grid').innerHTML=`
+    <div class="report-card"><h4 style="margin-bottom:18px;">${t('report.scores')}</h4>
+      <div class="score-row"><span>${t('report.identityScore')}</span><span class="score-chip">${STATE.identityScore}/100</span></div>
+      <div class="score-row"><span>${t('report.wheelAvg')}</span><span class="score-chip">${avgW}/10</span></div>
+      <div class="score-row"><span>${t('report.skillsMaturity')}</span><span class="score-chip">${STATE.skillsScore}/100</span></div>
+      <div class="score-row"><span>${t('report.dimensionsDone')}</span><span class="score-chip">${STATE.completedDimensions.size}/8</span></div>
+      <div class="score-row"><span>${t('report.devLevel')}</span><span class="score-chip">${t('level.levelLabel')} ${STATE.coachLevel}</span></div>
+    </div>
+    <div class="report-card"><h4 style="margin-bottom:18px;">${t('report.breakdown')}</h4>
+      ${dims.map(d=>`<div class="score-row"><span style="font-size:.88rem;">${d.icon} ${d.name}</span><span class="score-chip">${STATE.wheelScores[d.id]!=null?STATE.wheelScores[d.id]+'/10':'—'}</span></div>`).join('')}
+    </div>`;
+  const ctx=document.getElementById('reportRadarChart').getContext('2d');
+  if(reportRadarInstance)reportRadarInstance.destroy();
+  const isDark=document.documentElement.getAttribute('data-theme')==='dark';
+  const gc=isDark?'rgba(248,243,235,0.1)':'rgba(26,20,16,0.08)';
+  const lc=isDark?'rgba(248,243,235,0.7)':'rgba(26,20,16,0.6)';
+  reportRadarInstance=new Chart(ctx,{type:'radar',data:{labels:dims.map(d=>d.name),datasets:[{label:STATE.name||t('report.scores'),data:dims.map(d=>STATE.wheelScores[d.id]||0),backgroundColor:'rgba(201,168,76,0.1)',borderColor:'#C9A84C',pointBackgroundColor:'#9B7A2E',pointRadius:4,borderWidth:2}]},options:{responsive:true,scales:{r:{min:0,max:10,ticks:{stepSize:2,color:lc,backdropColor:'transparent'},grid:{color:gc},angleLines:{color:gc},pointLabels:{font:{size:10},color:lc}}},plugins:{legend:{display:false}}}});
+  const sorted=dims.filter(d=>STATE.wheelScores[d.id]!=null).sort((a,b)=>STATE.wheelScores[b.id]-STATE.wheelScores[a.id]);
+  document.getElementById('report-strengths').innerHTML=sorted.slice(0,3).map(d=>`<span class="tag-strength">${d.icon} ${d.name}</span>`).join('');
+  document.getElementById('report-growth').innerHTML=[...sorted].reverse().slice(0,3).map(d=>`<span class="tag-growth">${d.icon} ${d.name}</span>`).join('');
+  const jLabels=[[t('report.j1'),STATE.journalAnswers.j1],[t('report.j2'),STATE.journalAnswers.j2],[t('report.j3'),STATE.journalAnswers.j3],[t('report.j4'),STATE.journalAnswers.j4],[t('report.j5'),STATE.journalAnswers.j5]];
+  document.getElementById('report-journal').innerHTML=jLabels.map(([l,v])=>`<div style="margin-bottom:18px;"><div class="label-sm" style="margin-bottom:8px;">${l}</div><p style="background:var(--cream);padding:14px 18px;border-radius:10px;font-size:.92rem;margin:0;">${v||t('report.notAnswered')}</p></div>`).join('');
+  const grow=dims.filter(d=>STATE.wheelScores[d.id]!=null).sort((a,b)=>STATE.wheelScores[a.id]-STATE.wheelScores[b.id]).slice(0,3);
+  document.getElementById('report-plan-list').innerHTML=grow.map(d=>{const p=dp[d.id];return`<div class="score-row"><span>${d.icon} ${p.title}</span><span class="score-chip">${STATE.wheelScores[d.id]}/10</span></div>`}).join('');
+  document.getElementById('report-nextsteps').innerHTML=[...level.actions,t('report.nextStepsExtra')].map(n=>`<li>${n}</li>`).join('');
+}
+
+function exportPDF(){
+  showToast(t('common.toastGenerating'));
+  setTimeout(()=>{
+    try{
+      const{jsPDF}=window.jspdf;
+      const doc=new jsPDF({orientation:'p',unit:'mm',format:'a4'});
+      const W=210,M=20;let y=0;
+      const GOLD=[201,168,76],INK=[26,20,16],CREAM=[248,243,235];
+      function addPage(){doc.addPage();y=20}
+      function chk(n){if(y+n>270)addPage()}
+      const dims=t('dimensions');
+      const levs=t('coach_levels');
+      const dp=t('dev_plan');
+      const pdf=t('pdf');
+      const coachName=STATE.name||pdf.name;
+      // Cover
+      doc.setFillColor(...CREAM);doc.rect(0,0,W,297,'F');
+      doc.setFillColor(...INK);doc.rect(0,0,W,110,'F');
+      doc.setFillColor(...GOLD);doc.rect(0,110,W,4,'F');
+      doc.setTextColor(...GOLD);doc.setFontSize(9);doc.setFont('helvetica','bold');
+      doc.text(pdf.title,W/2,50,{align:'center'});
+      doc.setTextColor(248,243,235);doc.setFontSize(28);doc.setFont('helvetica','bold');
+      doc.text(t('welcome.title'),W/2,68,{align:'center'});
+      doc.text(pdf.report,W/2,84,{align:'center'});
+      doc.setFillColor(...GOLD);doc.circle(W/2,135,20,'F');
+      doc.setTextColor(255,255,255);doc.setFontSize(22);doc.text('✦',W/2,140,{align:'center'});
+      doc.setTextColor(...INK);doc.setFontSize(20);doc.setFont('helvetica','bold');
+      doc.text(coachName,W/2,170,{align:'center'});
+      doc.setFontSize(11);doc.setFont('helvetica','normal');doc.setTextColor(100,80,60);
+      doc.text(new Date().toLocaleDateString(STATE.lang==='ar'?'ar-SA':'en-US',{year:'numeric',month:'long',day:'numeric'}),W/2,183,{align:'center'});
+      const lev=levs.find(l=>l.num===STATE.coachLevel)||levs[0];
+      doc.setFillColor(...GOLD);doc.roundedRect(W/2-42,193,84,15,7,7,'F');
+      doc.setTextColor(255,255,255);doc.setFontSize(9);doc.setFont('helvetica','bold');
+      doc.text(`${t('level.levelLabel')} ${lev.num}: ${lev.title}`,W/2,201,{align:'center'});
+      doc.setTextColor(130,100,70);doc.setFontSize(10);doc.setFont('helvetica','italic');
+      doc.text(t('welcome.subtitle'),W/2,245,{align:'center'});
+      // Scores page
+      addPage();
+      doc.setFillColor(...GOLD);doc.rect(M,y,W-2*M,.5,'F');y+=10;
+      doc.setTextColor(...INK);doc.setFontSize(16);doc.setFont('helvetica','bold');doc.text(t('report.scores'),M,y);y+=14;
+      const avgW=STATE.completedDimensions.size>0?(Object.values(STATE.wheelScores).reduce((a,b)=>a+b,0)/STATE.completedDimensions.size).toFixed(1):'—';
+      const scores=[[t('report.identityScore'),STATE.identityScore+'/100'],[t('report.wheelAvg'),avgW+'/10'],[t('report.skillsMaturity'),STATE.skillsScore+'/100'],[t('report.dimensionsDone'),STATE.completedDimensions.size+'/8'],[t('report.devLevel'),t('level.levelLabel')+' '+STATE.coachLevel]];
+      scores.forEach(([l,v])=>{doc.setFillColor(248,243,235);doc.roundedRect(M,y,W-2*M,10,2,2,'F');doc.setTextColor(...INK);doc.setFontSize(10);doc.setFont('helvetica','normal');doc.text(l,M+4,y+6.5);doc.setFont('helvetica','bold');doc.setTextColor(...GOLD);doc.text(v,W-M-4,y+6.5,{align:'right'});y+=12});
+      y+=8;doc.setFont('helvetica','bold');doc.setTextColor(...INK);doc.setFontSize(14);doc.text(t('report.breakdown'),M,y);y+=10;
+      dims.forEach(d=>{chk(10);const sc=STATE.wheelScores[d.id];if(sc==null)return;doc.setFillColor(248,243,235);doc.roundedRect(M,y,W-2*M,9,2,2,'F');const bw=(W-2*M-60);doc.setFillColor(220,210,195);doc.roundedRect(M+4,y+3.5,bw,2,1,1,'F');doc.setFillColor(...GOLD);doc.roundedRect(M+4,y+3.5,bw*(sc/10),2,1,1,'F');doc.setTextColor(...INK);doc.setFontSize(9);doc.setFont('helvetica','normal');doc.text(d.name,W-M-24,y+5.5,{align:'right'});doc.setFont('helvetica','bold');doc.setTextColor(...GOLD);doc.text(sc+'/10',W-M-4,y+5.5,{align:'right'});y+=11});
+      // Journal
+      addPage();doc.setFillColor(...GOLD);doc.rect(M,y,W-2*M,.5,'F');y+=10;
+      doc.setTextColor(...INK);doc.setFontSize(16);doc.setFont('helvetica','bold');doc.text(pdf.journal,M,y);y+=12;
+      const ji=[[t('report.j1'),STATE.journalAnswers.j1],[t('report.j2'),STATE.journalAnswers.j2],[t('report.j3'),STATE.journalAnswers.j3],[t('report.j4'),STATE.journalAnswers.j4],[t('report.j5'),STATE.journalAnswers.j5]];
+      ji.forEach(([l,v])=>{if(!v)return;chk(30);doc.setFontSize(8);doc.setFont('helvetica','bold');doc.setTextColor(...GOLD);doc.text(l.toUpperCase(),M,y);y+=6;const lines=doc.splitTextToSize(v||'—',W-2*M-8);const bh=lines.length*5.5+8;doc.setFillColor(248,243,235);doc.roundedRect(M,y,W-2*M,bh,2,2,'F');doc.setTextColor(60,45,30);doc.setFont('helvetica','normal');doc.setFontSize(10);doc.text(lines,M+4,y+6);y+=bh+8});
+      // Plan
+      addPage();doc.setFillColor(...GOLD);doc.rect(M,y,W-2*M,.5,'F');y+=10;
+      doc.setTextColor(...INK);doc.setFontSize(16);doc.setFont('helvetica','bold');doc.text(pdf.plan,M,y);y+=12;
+      const gd=dims.filter(d=>STATE.wheelScores[d.id]!=null).sort((a,b)=>STATE.wheelScores[a.id]-STATE.wheelScores[b.id]).slice(0,4);
+      const wk=[t('plan.week1'),t('plan.week2'),t('plan.week3')];
+      gd.forEach((dim,i)=>{const p=dp[dim.id];chk(50);doc.setFillColor(...GOLD);doc.roundedRect(M,y,W-2*M,.5,0,0,'F');y+=6;doc.setFillColor(248,243,235);doc.roundedRect(M,y,W-2*M,42,2,2,'F');doc.setFillColor(...GOLD);doc.roundedRect(M,y,3,42,1,1,'F');doc.setTextColor(...INK);doc.setFont('helvetica','bold');doc.setFontSize(11);doc.text(p.title,M+8,y+8);doc.setFont('helvetica','normal');doc.setFontSize(8);doc.setTextColor(100,80,60);doc.text(wk[i%3],W-M-4,y+8,{align:'right'});let iy=y+14;[[t('plan.practiceLabel'),p.practice],[t('plan.actionLabel'),p.action],[t('plan.dailyLabel'),p.daily]].forEach(([k,v])=>{doc.setTextColor(...GOLD);doc.setFont('helvetica','bold');doc.setFontSize(8);doc.text(k+' ',M+8,iy);doc.setTextColor(60,45,30);doc.setFont('helvetica','normal');doc.text(v,M+8+doc.getTextWidth(k+' '),iy);iy+=7});y+=50});
+      // Footer
+      const tp=doc.internal.getNumberOfPages();
+      for(let p=1;p<=tp;p++){doc.setPage(p);doc.setFillColor(...GOLD);doc.rect(0,290,W,7,'F');doc.setTextColor(255,255,255);doc.setFontSize(7);doc.setFont('helvetica','normal');doc.text(pdf.footer+'  •  '+coachName+'  •  '+new Date().getFullYear(),W/2,295,{align:'center'});doc.text(pdf.page+' '+p+' '+pdf.of+' '+tp,W-M,295,{align:'right'})}
+      const pdfPrefix=STATE.lang==='ar'?'تقرير_تطوير_المدرب':'Coach_Development_Report';
+      doc.save(`${pdfPrefix}_${coachName.replace(/\s+/g,'_')}.pdf`);
+      showToast(t('common.toastPdfGenerated'));
+    }catch(e){showToast(t('common.toastPdfError')+' '+e.message)}
+  },100);
+}
+
+function toggleTheme(){
+  const c=document.documentElement.getAttribute('data-theme');
+  document.documentElement.setAttribute('data-theme',c==='dark'?'':'dark');
+  setTimeout(()=>{if(radarChartInstance)updateRadarChart();if(reportRadarInstance&&STATE.completedDimensions.size>0)buildReport()},300);
+}
+
+function saveProgress(){
+  try{
+    localStorage.setItem('coachJourney',JSON.stringify({
+      lang:STATE.lang,
+      name:STATE.name||document.getElementById('coach-name')?.value||'',
+      identityAnswers:STATE.identityAnswers,identityScore:STATE.identityScore,
+      wheelAnswers:STATE.wheelAnswers,wheelScores:STATE.wheelScores,
+      coachLevel:STATE.coachLevel,journalAnswers:STATE.journalAnswers,
+      skillsAnswers:STATE.skillsAnswers,skillsScore:STATE.skillsScore,
+      completedDimensions:[...STATE.completedDimensions]
+    }));showToast(t('common.toastProgressSaved'));
+  }catch(e){}
+}
+
+function loadSaved(){
+  try{
+    const raw=localStorage.getItem('coachJourney');if(!raw)return;
+    const data=JSON.parse(raw);
+    if(data.lang){STATE.lang=data.lang;switchLanguage(data.lang)}
+    if(data.name){STATE.name=data.name;const inp=document.getElementById('coach-name');if(inp)inp.value=data.name}
+    Object.assign(STATE.identityAnswers,data.identityAnswers||{});
+    STATE.identityScore=data.identityScore||0;
+    Object.assign(STATE.wheelAnswers,data.wheelAnswers||{});
+    Object.assign(STATE.wheelScores,data.wheelScores||{});
+    STATE.coachLevel=data.coachLevel||0;
+    Object.assign(STATE.journalAnswers,data.journalAnswers||{});
+    Object.assign(STATE.skillsAnswers,data.skillsAnswers||{});
+    STATE.skillsScore=data.skillsScore||0;
+    STATE.completedDimensions=new Set(data.completedDimensions||[]);
+  }catch(e){}
+}
+
+function resetAll(){
+  if(!confirm(t('common.toastReset')))return;
+  localStorage.removeItem('coachJourney');location.reload();
+}
+
+function showToast(msg){
+  const toast=document.getElementById('toast');toast.textContent=msg;toast.classList.add('show');
+  setTimeout(()=>toast.classList.remove('show'),3200);
+}
+
+document.addEventListener('DOMContentLoaded',()=>{
+  document.documentElement.lang=STATE.lang;
+  document.documentElement.setAttribute('lang',STATE.lang);
+  loadSaved();
+  updateLanguageUI();
+  updateAllText();
+  if(Object.keys(STATE.identityAnswers).length>0)buildIdentityQuestions();
+  updateProgress('section-welcome');
+});
+</script>
+</body>
+</html>
